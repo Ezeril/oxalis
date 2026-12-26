@@ -1,0 +1,16 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "local-ui",
+  "description": "Ancienne interface locale d'Oxalis. Aucune fenêtre ne l'utilise : les réglages sont dans la page Discord (voir discord-window.json).",
+  "local": true,
+  "windows": [],
+  "permissions": [
+    "core:default",
+    "core:window:allow-close",
+    "core:window:allow-minimize",
+    "core:window:allow-set-focus",
+    "allow-get-config",
+    "allow-get-plugins",
+    "allow-save-config"
+  ]
+}

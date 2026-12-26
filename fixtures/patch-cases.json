@@ -1,0 +1,131 @@
+[
+  {
+    "name": "remplacement simple avec groupe",
+    "patches": [
+      { "plugin": "demo", "find": "Hello", "replacements": [{ "pattern": "return\"(\\w+)\"", "replace": "return\"$1!\"" }] }
+    ],
+    "modules": [["m1", "function a(){return\"Hello\"}"], ["m2", "function b(){return 1}"]],
+    "expect": { "statuses": ["applied"], "patched": { "m1": "function a(){return\"Hello!\"}" } }
+  },
+  {
+    "name": "find ambigu : patch désactivé",
+    "patches": [
+      { "plugin": "demo", "find": "shared", "replacements": [{ "pattern": "shared", "replace": "x" }] }
+    ],
+    "modules": [["m1", "var shared=1"], ["m2", "var shared=2"]],
+    "expect": { "statuses": ["ambiguous"], "patched": {} }
+  },
+  {
+    "name": "find introuvable",
+    "patches": [
+      { "plugin": "demo", "find": "absent", "replacements": [{ "pattern": "a", "replace": "b" }] }
+    ],
+    "modules": [["m1", "var a=1"]],
+    "expect": { "statuses": ["not_found"], "patched": {} }
+  },
+  {
+    "name": "remplacement sans correspondance : module intact",
+    "patches": [
+      { "plugin": "demo", "find": "var a", "replacements": [{ "pattern": "b=\\d+", "replace": "b=0" }] }
+    ],
+    "modules": [["m1", "var a=1"]],
+    "expect": { "statuses": ["replacement_failed"], "patched": {} }
+  },
+  {
+    "name": "atomicité : un remplacement échoue, aucun n'est appliqué",
+    "patches": [
+      {
+ "plugin": "demo",
+        "find": "a=1",
+        "replacements": [
+          { "pattern": "a=1", "replace": "a=2" },
+   { "pattern": "zzz", "replace": "y" }
+ ]
+      }
+    ],
+    "modules": [["m1", "var a=1"]],
+    "expect": { "statuses": ["replacement_failed"], "patched": {} }
+  },
+  {
+    "name": "$& et $$, première correspondance seulement",
+    "patches": [
+      { "plugin": "demo", "find": "foo", "replacements": [{ "pattern": "foo", "replace": "$&$$" }] }
+    ],
+    "modules": [["m1", "x=foo;foo"]],
+    "expect": { "statuses": ["applied"], "patched": { "m1": "x=foo$;foo" } }
+  },
+  {
+    "name": "remplacement global",
+    "patches": [
+      { "plugin": "demo", "find": "foo", "replacements": [{ "pattern": "foo", "replace": "$&$$", "global": true }] }
+    ],
+    "modules": [["m1", "x=foo;foo"]],
+    "expect": { "statuses": ["applied"], "patched": { "m1": "x=foo$;foo$" } }
+  },
+  {
+    "name": "groupe facultatif non capturé : chaîne vide",
+    "patches": [
+      { "plugin": "demo", "find": "id", "replacements": [{ "pattern": "id(:x)?=(\\d)", "replace": "[$1|$2]" }] }
+    ],
+    "modules": [["m1", "id=7"]],
+    "expect": { "statuses": ["applied"], "patched": { "m1": "[|7]" } }
+  },
+  {
+    "name": "deux patchs successifs sur le même module",
+    "patches": [
+      { "plugin": "a", "find": "count", "replacements": [{ "pattern": "count=0", "replace": "count=1" }] },
+      { "plugin": "b", "find": "count", "replacements": [{ "pattern": "count=1", "replace": "count=2" }] }
+    ],
+    "modules": [["m1", "let count=0"]],
+    "expect": { "statuses": ["applied", "applied"], "patched": { "m1": "let count=2" } }
+  },
+  {
+    "name": "drapeau en ligne refusé",
+    "patches": [
+      { "plugin": "demo", "find": "foo", "replacements": [{ "pattern": "(?i)foo", "replace": "bar" }] }
+    ],
+    "modules": [["m1", "foo"]],
+    "expect": { "statuses": ["invalid"], "patched": {} }
+  },
+  {
+    "name": "$0 refusé",
+    "patches": [
+      { "plugin": "demo", "find": "foo", "replacements": [{ "pattern": "foo", "replace": "$0" }] }
+    ],
+    "modules": [["m1", "foo"]],
+    "expect": { "statuses": ["invalid"], "patched": {} }
+  },
+  {
+    "name": "accolade non échappée refusée",
+    "patches": [
+      { "plugin": "demo", "find": "function", "replacements": [{ "pattern": "function(){", "replace": "x" }] }
+    ],
+    "modules": [["m1", "function(){}"]],
+    "expect": { "statuses": ["invalid"], "patched": {} }
+  },
+  {
+    "name": "\\< refusé",
+    "patches": [
+      { "plugin": "demo", "find": "foo", "replacements": [{ "pattern": "\\<foo", "replace": "x" }] }
+    ],
+    "modules": [["m1", "<foo"]],
+    "expect": { "statuses": ["invalid"], "patched": {} }
+  },
+  {
+    "name": "référence à un groupe inexistant",
+    "patches": [
+      { "plugin": "demo", "find": "a", "replacements": [{ "pattern": "(a)", "replace": "$2" }] }
+    ],
+    "modules": [["m1", "a"]],
+    "expect": { "statuses": ["invalid"], "patched": {} }
+  },
+  {
+    "name": "un patch invalide n'empêche pas les autres",
+    "patches": [
+      { "plugin": "bad", "find": "x", "replacements": [{ "pattern": "(?i)x", "replace": "y" }] },
+      { "plugin": "good", "find": "x", "replacements": [{ "pattern": "x", "replace": "y" }] }
+    ],
+    "modules": [["m1", "x"]],
+    "expect": { "statuses": ["invalid", "applied"], "patched": { "m1": "y" } }
+  }
+]

@@ -1,0 +1,124 @@
+# Journal des modifications
+
+Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Le projet suit [SemVer](https://semver.org/lang/fr/).
+
+## [0.1.0] — première version publique
+
+### Ajouté — installeur
+
+- Installeur Windows en 22 langues, choisies selon celle du système, au nom d'Ezeril et Nexon. Logo, images aux couleurs d'Oxalis et description avec l'avertissement sur les clients modifiés.
+- La licence d'Oxalis et celles de ses composants (`THIRD-PARTY.txt`, produit par `tools/licences.mjs`) sont installées avec l'application.
+
+### Modifié — licence
+
+- Oxalis passe de la MPL-2.0 à la PolyForm Noncommercial 1.0.0 : le code reste visible, modifiable et partageable, sauf pour un usage commercial.
+
+### Corrigé
+
+- Ligne blanche en bas de la fenêtre agrandie lorsque la barre des tâches se masque automatiquement.
+- Déplacement de la fenêtre bloqué après un clic très bref sur la barre.
+- Liens externes sans effet : ils s'ouvrent maintenant dans le navigateur par défaut (HTTPS uniquement).
+- Entrée « Oxalis » absente des réglages Discord : elle attendait un changement d'adresse qui n'a pas lieu, et son observateur échouait au démarrage.
+- Raccourci `Ctrl+,` rétabli : il ouvre la page Oxalis dans les réglages Discord.
+- Option `taskbar_badge` ajoutée à la page Oxalis ; elle ne pouvait être changée que dans le fichier. L'ancienne interface locale ne l'efface plus en enregistrant.
+- Une navigation bloquée ne journalise plus l'adresse complète, seulement le site.
+- CI : la tâche Rust compile maintenant le runner avant l'application, qui en a besoin.
+
+### Ajouté — mises à jour
+
+- Oxalis se met à jour tout seul après un clic : message en bas à droite quand une version est disponible, progression, puis fermeture et réouverture. Réglages et session conservés. Recherche manuelle dans À propos.
+- Chaque version est signée ; un fichier modifié ou annoncé avec un faux numéro est refusé.
+- Publication depuis GitHub : l'action « Release » prépare un brouillon avec l'installeur signé. Le numéro de version n'est plus qu'à un seul endroit, `Cargo.toml`.
+
+### Ajouté — rapport de problème
+
+- Oxalis note ses propres problèmes dans un journal gardé sur l'ordinateur. Rien n'est envoyé : après un nouveau problème, un message propose une fois de voir le rapport, avec « Non merci » ou « Voir le rapport ». Aussi dans À propos → Signaler un problème.
+- Le rapport s'affiche en entier avant tout partage, puis se copie ou s'ouvre prérempli sur GitHub (versions publiées seulement). Adresses complètes, jetons, identifiants, courriels et dossier Windows sont retirés avant l'écriture.
+- Les messages flottants s'empilent au lieu de se recouvrir.
+
+### Ajouté — options de confort
+
+Désactivées par défaut, elles s'appliquent sans redémarrer :
+
+- `always_on_top` : fenêtre toujours au premier plan, sauf agrandie, pour ne pas bloquer une barre des tâches qui se masque.
+- `blur_inactive` : page floutée quand une autre fenêtre est active.
+- `night_filter` : couleurs plus chaudes de 21 h à 7 h.
+- `title_clock` : heure à côté des flèches, avec la barre de titre intégrée.
+
+### Catégorie Oxalis dans les réglages
+
+- Les réglages Oxalis ont leur propre catégorie dans le menu de Discord, avec trois pages : Paramètres, À propos et Plugins. `Ctrl+,` ouvre Paramètres.
+- À propos : version d'Oxalis, moteur d'affichage, licence et avertissement sur les clients modifiés.
+- Plugins : un interrupteur par plugin, et un message si le mode sans échec est actif ou si un plugin n'a pas démarré.
+
+### Ajouté — plugins personnels et créateurs
+
+- Dossier de plugins personnels : un sous-dossier par plugin avec `plugin.toml`, et au choix `style.css`, `script.js` et des patchs. Bouton « Ouvrir le dossier » dans la page Plugins, exemple fourni, désactivés par défaut.
+- Page Plugins en cartes : version, description, ce que le plugin modifie, créateurs, et raison du refus si un dossier est mal écrit.
+- À propos présente Ezeril et Nexon, les créateurs d'Oxalis, avec leur photo Discord actuelle et un lien vers leur profil Discord.
+
+### Ajouté — plugins intégrés
+
+- `double-click` : un double-clic sur un message y répond, ou modifie le sien ; avec `Maj`, la réponse ne mentionne personne. Les liens, images et blocs de code gardent leur double-clic. Désactivé par défaut. Il remplace `message-seconds`.
+- `valid-mentions` : affiche le vrai nom à la place de « @utilisateur-inconnu ». Seuls les profils des mentions visibles sont demandés à Discord, un par seconde au plus et une seule fois. Désactivé par défaut. Idée du plugin ValidUser de Vencord, code écrit pour Oxalis.
+- `member-count` : nombre de personnes en ligne, sur le serveur et en vocal, au-dessus de la liste des membres. Lu dans la mémoire du client, sans requête ; seuls les salons vocaux visibles sont comptés. Désactivé par défaut. Idée du plugin MemberCount de Vencord, code écrit pour Oxalis.
+- Bouton « Redémarrer » quand un changement demande un redémarrage, et après l'ouverture du dossier des plugins.
+- Moteur de patchs adapté au vrai code de Discord : il intercepte aussi la table principale des modules, sait reconstruire les factories écrites comme des méthodes et agit avant leur première exécution. Un module patché qui échoue est remplacé par l'original.
+
+### Affichages natifs remplacés
+
+- Menu du clic droit sur les images, les liens, les champs et le texte sélectionné : il a l'apparence de Discord et suit sa langue. `Maj` + clic droit garde le menu du moteur web, seul à proposer les corrections orthographiques.
+- Bulles d'aide de la barre du haut et listes déroulantes d'Oxalis (page de réglages, partage d'écran).
+- Panneau des téléchargements : un message indique le fichier enregistré. Un fichier existant n'est jamais remplacé.
+- Les raccourcis d'impression, de recherche dans la page et d'enregistrement de la page n'ouvrent plus de panneau. Les suggestions de saisie du moteur web sont désactivées.
+
+### Page Oxalis
+
+- Options rangées en quatre rubriques, chacune avec une phrase d'explication. L'adresse Discord devient un choix de version (stable, PTB, Canary).
+- Chaque réglage est enregistré dès qu'il change ; un message indique quand il faut redémarrer Oxalis.
+- La page, la fenêtre affichée avant un partage d'écran et les bulles d'aide de la barre du haut suivent la langue de Discord, dans chacune des 31 langues que Discord propose. L'anglais ne sert que si Discord en ajoute une nouvelle.
+
+### Performances
+
+- Fenêtre réduite : la page est masquée et le moteur web cesse de dessiner et libère de la mémoire. Messages, notifications et appels continuent.
+- Une seule fenêtre : relancer Oxalis ramène celle qui est déjà ouverte.
+- La barre ne force plus de calcul de mise en page à chaque changement de la page.
+- La recherche Webpack ne lit plus toutes les propriétés de `window` et s'arrête après une minute sans résultat.
+
+### Ajouté — pastille des mentions
+
+- Pastille rouge avec le nombre de mentions (1 à 9, puis « 9+ ») sur l'icône d'Oxalis dans la barre des tâches : disque rouge plein et chiffres lissés. Pastille « non lu » (point blanc) pour les messages non lus sans mention. Dimensions, couleur et position reprises du client officiel ; chiffres en Segoe UI Semibold. La pastille est reposée quand la fenêtre revient au premier plan et redessinée si l'échelle de l'écran change. Nouveau logo : trèfle violet. Option `taskbar_badge`, activée par défaut. Aucun accès supplémentaire pour la page.
+- Clignotement de l'icône quand une mention arrive et qu'Oxalis est en arrière-plan. Les anciennes mentions ne le déclenchent pas au démarrage. Option `taskbar_flash`, activée par défaut. Il ne tient pas compte du mode « Ne pas déranger ».
+
+### Ajouté — barre de titre et partage d'écran
+
+- Contrôles de fenêtre intégrés à la barre du client web, comme dans l'application officielle : précédent/suivant, réduire, agrandir et fermer ; déplacement de la fenêtre et double-clic pour l'agrandir. Ils remplacent la barre de Windows. Option `custom_titlebar`.
+- Fenêtre de réglages avant le sélecteur natif de partage d'écran : résolution (720p à source), 15, 30 ou 60 images/s, son système. Option `screen_share_picker`.
+- Exception IPC D8 : la page n'a accès qu'à quatre commandes de fenêtre.
+- La fenêtre principale ne peut plus naviguer hors des domaines officiels.
+
+### Ajouté — étape 1 : squelette
+
+- Workspace Cargo : `oxalis-config`, `oxalis-patch`, `oxalis-plugin-api`, `oxalis-core` et l'application `oxalis-desktop` (Tauri 2.13).
+- Configuration TOML avec écriture atomique, migrations, mise de côté des fichiers illisibles et refus des schémas plus récents.
+- Moteur de patch : règle « unique ou désactivé », atomicité, syntaxe portable entre Rust et JavaScript, modèles `$1` à `$9`, `$&` et `$$`.
+- Exécutant TypeScript, copie fidèle du moteur Rust, vérifiée sur 15 cas communs (`fixtures/patch-cases.json`).
+- API des plugins Rust : manifeste, permissions, compatibilité SemVer de l'API.
+- Gestionnaire de plugins : ordre des dépendances, détection des cycles, isolation des erreurs et des paniques, arrêt en cascade, plugins indispensables.
+- Application : seules les adresses officielles sont chargées, exécutant injecté sans accès IPC, arrêt propre des plugins à la fermeture.
+- Licence MPL-2.0, icône provisoire, documentation (`README`, `ARCHITECTURE`, `CODE_MAP`).
+
+### Modifié
+
+- Le runner installe maintenant un intercepteur Webpack qui examine les factories des chunks Discord et applique les patchs avant leur exécution. Les factories non modifiées restent intactes, les erreurs sont isolées et les diagnostics sont dédupliqués.
+- Ajout d'une CI et d'une commande `npm run check` pour vérifier formatage, Clippy, tests, typecheck et build.
+- Réglages Oxalis intégrés à ceux de Discord : entrée dans le menu et options générales dans la page. Ils remplacent la fenêtre séparée, le bouton de la barre de titre et le bouton flottant de secours.
+- La sauvegarde conserve les réglages des plugins et refuse les schémas de configuration plus récents que celui pris en charge.
+- Déclaration des commandes Rust dans l'ACL Tauri : la page peut lire et enregistrer la configuration et lire la liste des plugins, en plus des commandes de fenêtre.
+- Ajout du plugin système `oxalis-info`. L'état, les dépendances et les erreurs des plugins sont disponibles côté cœur.
+- Retour à la barre de titre précédente : flèches Discord restaurées, sans modification de la mise en page Discord pour préserver le responsive.
+
+### Connu
+
+- L'interception Webpack dépend de la structure interne du client Discord et doit encore être validée sur plusieurs versions réelles du client.
+- La catégorie Oxalis et la barre de titre dépendent aussi de la structure de la page Discord : une mise à jour du client peut les masquer.

@@ -1,0 +1,21 @@
+# Rust
+/target/
+
+# Node
+node_modules/
+/runner/dist/
+
+# Fichiers générés par Tauri
+/apps/oxalis-desktop/gen/
+
+# Divers
+*.toml.tmp
+.DS_Store
+Thumbs.db
+
+# Site, gardé hors du dépôt public
+/docs/
+/tools/build-site.mjs
+/tools/make-site-logo.py
+/tools/site-lang/
+/SITE.md

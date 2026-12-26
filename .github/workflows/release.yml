@@ -1,0 +1,81 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: release
+
+jobs:
+  release:
+    name: Signed installer
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    env:
+      RELEASES: ${{ github.server_url }}/${{ github.repository }}/releases
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: runner/package-lock.json
+
+      - name: Prepare version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OXALIS_UPDATE_PUBKEY: ${{ vars.OXALIS_UPDATE_PUBKEY }}
+        run: |
+          version="$(node tools/release.mjs version)"
+          if gh release view "v$version" > /dev/null 2>&1; then
+            echo "::error::La version $version existe déjà : change-la dans Cargo.toml, ou supprime son brouillon."
+            exit 1
+          fi
+          if ! grep -qF "Oxalis $version" RELEASE_NOTES.md; then
+            echo "::error::RELEASE_NOTES.md ne parle pas de la version $version : écris ses nouveautés."
+            exit 1
+          fi
+          node tools/release.mjs config "$RELEASES" "$RUNNER_TEMP/release.json"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.92.0
+
+      - name: Check and build runner
+        working-directory: runner
+        run: |
+          npm ci
+          npm run check
+
+      - name: Rust tests
+        run: cargo test --workspace
+
+      - name: Collect third-party licenses
+        run: node tools/licences.mjs
+
+      - name: Build signed installer
+        working-directory: apps/oxalis-desktop
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: npx --yes @tauri-apps/cli@2.13.1 build --ci --config "$RUNNER_TEMP/release.json"
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node tools/release.mjs manifest "$RELEASES" target/release/bundle/nsis
+          gh release create "v$VERSION" --draft --target "$GITHUB_SHA" --title "Oxalis $VERSION" --notes-file RELEASE_NOTES.md \
+            target/release/bundle/nsis/*_"$VERSION"_x64-setup.exe \
+            target/release/bundle/nsis/latest.json

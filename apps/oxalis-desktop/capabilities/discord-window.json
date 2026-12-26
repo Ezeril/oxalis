@@ -1,0 +1,29 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "discord-window-controls",
+  "description": "Exceptions D8, D13, D15, D16, D17 et D21 : la page du client web peut déplacer, réduire, agrandir/restaurer et fermer SA fenêtre, lire ou enregistrer la configuration d'Oxalis, lire la liste des plugins, ouvrir leur dossier dans l'Explorateur, redémarrer Oxalis, chercher et installer sa mise à jour signée (sans choisir l'adresse), noter un problème dans le journal local et lire le rapport. Aucun autre accès IPC.",
+  "windows": ["main"],
+  "remote": {
+    "urls": [
+      "https://discord.com/*",
+      "https://ptb.discord.com/*",
+      "https://canary.discord.com/*"
+    ]
+  },
+  "permissions": [
+    "core:window:allow-start-dragging",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-close",
+    "allow-check-update",
+    "allow-get-config",
+    "allow-get-plugins",
+    "allow-get-report",
+    "allow-install-update",
+    "allow-log-problem",
+    "allow-open-plugins-folder",
+    "allow-restart-app",
+    "allow-save-config",
+    "allow-take-problem"
+  ]
+}

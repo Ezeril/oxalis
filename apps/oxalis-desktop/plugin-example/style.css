@@ -1,0 +1,4 @@
+/* Les attributs comme data-list-id changent moins souvent que les classes. */
+[data-list-id="chat-messages"] > li:hover {
+  box-shadow: inset 3px 0 #a78bfa;
+}

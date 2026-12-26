@@ -1,0 +1,77 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Oxalis",
+  "identifier": "org.oxalis.desktop",
+  "build": {
+    "frontendDist": "../../ui"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "Ezeril et Nexon",
+    "copyright": "Copyright (c) 2026 Ezeril et Nexon",
+    "category": "SocialNetworking",
+    "shortDescription": "Discord de bureau à régler et compléter avec des plugins",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "../../LICENSE": "LICENSE.txt",
+      "../../THIRD-PARTY.txt": "THIRD-PARTY.txt"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "headerImage": "installer/header.bmp",
+        "sidebarImage": "installer/sidebar.bmp",
+        "installerHooks": "installer/hooks.nsh",
+        "languages": [
+          "English",
+          "French",
+          "Spanish",
+          "SpanishInternational",
+          "German",
+          "Italian",
+          "Dutch",
+          "Portuguese",
+          "PortugueseBR",
+          "Polish",
+          "Bulgarian",
+          "Russian",
+          "Ukrainian",
+          "Swedish",
+          "Norwegian",
+          "Turkish",
+          "Vietnamese",
+          "Arabic",
+          "Japanese",
+          "Korean",
+          "SimpChinese",
+          "TradChinese"
+        ]
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "",
+      "endpoints": [],
+      "requireSignedVersion": true,
+      "windows": {
+        "installMode": "quiet"
+      }
+    }
+  }
+}

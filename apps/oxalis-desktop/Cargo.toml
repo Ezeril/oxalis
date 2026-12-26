@@ -1,0 +1,32 @@
+[package]
+name = "oxalis-desktop"
+description = "Application de bureau Oxalis (Tauri 2)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[build-dependencies]
+tauri-build.workspace = true
+
+[dependencies]
+ab_glyph.workspace = true
+oxalis-config.workspace = true
+oxalis-core.workspace = true
+oxalis-patch.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tauri.workspace = true
+tauri-plugin-single-instance.workspace = true
+tauri-plugin-updater.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,73 @@
+/* Copyright (c) 2026 Ezeril et Nexon
+ * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
+
+.oxalis-member-count {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  justify-content: center;
+  gap: 16px;
+  padding: 12px 8px 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.oxalis-member-count:empty {
+  display: none;
+}
+
+.oxalis-member-count ~ :last-child {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+}
+
+.oxalis-member-count > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: default;
+}
+
+.oxalis-member-count > span::before {
+  content: "";
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.oxalis-member-count-online::before {
+  background: #23a55a;
+}
+
+.oxalis-member-count-total::before {
+  border: 3px solid #80848e;
+}
+
+.oxalis-member-count > .oxalis-member-count-voice::before {
+  width: 9px;
+  height: 14px;
+  border-radius: 0;
+  background: currentColor;
+  clip-path: polygon(0 32%, 45% 32%, 100% 5%, 100% 95%, 45% 68%, 0 68%);
+}
+
+.oxalis-member-count > span:hover::after {
+  content: attr(data-label);
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #111214;
+  color: #f2f3f5;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 30%);
+  white-space: nowrap;
+  pointer-events: none;
+}

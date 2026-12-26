@@ -1,0 +1,17 @@
+# Plugin d'exemple pour Oxalis.
+#
+# Un dossier = un plugin. Le nom du dossier est son identifiant : minuscules,
+# chiffres et tirets seulement. Copie ce dossier, renomme-le et modifie-le, puis
+# redémarre Oxalis : ton plugin apparaît dans Oxalis > Plugins.
+#
+# Fichiers facultatifs à côté de celui-ci :
+#   style.css   change l'apparence de Discord
+#   script.js   s'exécute une fois la page prête (accès complet à Discord)
+
+name = "Exemple"
+version = "1.0.0"
+description = "Ajoute une ligne violette à gauche du message survolé."
+
+# Un simple nom, ou un nom avec son identifiant Discord pour lier le profil :
+# authors = [{ name = "Ton nom", discord = "123456789012345678" }]
+authors = ["Oxalis"]

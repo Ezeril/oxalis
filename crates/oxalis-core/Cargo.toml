@@ -1,0 +1,19 @@
+[package]
+name = "oxalis-core"
+description = "Cœur d'Oxalis : gestionnaire de plugins, cycle de vie, dépendances."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+oxalis-config.workspace = true
+oxalis-patch.workspace = true
+oxalis-plugin-api.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+
+[lints]
+workspace = true

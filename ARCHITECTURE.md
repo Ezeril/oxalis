@@ -1,0 +1,235 @@
+# Architecture d'Oxalis
+
+Ce document décrit l'architecture **telle qu'elle est implémentée**. Il doit être mis à jour dans le même commit que tout changement d'architecture.
+
+## 1. Vue d'ensemble
+
+```
+┌──────────────────────────── oxalis-desktop (Tauri 2) ─────────────────────────────┐
+│        │
+│  ┌──────────────┐   ┌───────────────┐   ┌──────────────────┐   ┌────────────────┐  │
+│  │ oxalis-config│──▶│  oxalis-core  │──▶│ boot.rs    │──▶│ Fenêtre `main` │  │
+│  │  (TOML)      │   │ PluginManager │   │ URL autorisée +    │   │ discord.com    │  │
+│  └──────────────┘   └───────┬───────┘   │ script d'init      │   │ + exécutant TS │  │
+│ │           └──────────────────┘   │ (IPC restreint)│  │
+│     ┌─────────▼────────┐            └────────────────┘  │
+│     │ oxalis-plugin-api│◀── plugins Rust intégrés       │
+│     └─────────┬────────┘    │
+│     ┌─────────▼────────┐           │
+│     │  oxalis-patch    │  validation + implémentation de référence    │
+│            └──────────────────┘    │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+Graphe de dépendances des crates, sans cycle :
+
+```
+oxalis-patch ◀── oxalis-plugin-api ◀── oxalis-core ◀── oxalis-desktop
+oxalis-config ◀───────────────────────┘      │
+oxalis-config, oxalis-patch ◀──────────────────────────────┘
+```
+
+## 2. Démarrage
+
+1. **Configuration.** `ConfigStore::load_or_recover` lit `%APPDATA%\org.oxalis.desktop\oxalis.toml`. Si le fichier est illisible, il est renommé en `.broken` et la configuration par défaut est utilisée. Si son schéma est plus récent que celui de l'application, le démarrage est refusé pour ne jamais écraser une configuration d'une version plus récente.
+2. **Plugins.** Les plugins intégrés sont enregistrés, puis `start_enabled` démarre ceux qui sont activés, dépendances d'abord.
+3. **Patchs.** `active_patches()` rassemble les patchs des plugins démarrés.
+4. **Adresse.** `boot::client_url` n'accepte que `https://discord.com`, `ptb.discord.com` ou `canary.discord.com` : pas d'autre domaine, pas de port, pas d'identifiants dans l'URL.
+5. **Script d'initialisation.** `boot::init_script` assemble l'exécutant compilé (`runner/dist`, embarqué avec `include_str!`) et les données de démarrage en JSON, le tout dans une fonction anonyme pour ne rien exposer dans la portée globale de la page.
+6. **Fenêtre.** La fenêtre `main` charge le client web avec ce script. Avec la barre Oxalis, elle est créée sans ombre ni redimensionnement, rétablis juste après et dans cet ordre (D14).
+7. **Réglages intégrés.** Discord ouvre ses réglages dans une fenêtre modale, sans changer l'adresse : le runner observe donc le DOM, ajoute la catégorie Oxalis au menu et affiche ses pages dans la zone de contenu (voir § 8). Il ne crée pas de fenêtre séparée.
+8. **Interception Webpack.** Si des patchs sont actifs, le runner se place avant les scripts de la page, sans minuterie. Les modules de Discord arrivent par deux chemins : les groupes déposés dans `webpackChunkdiscord_app`, dont `push` devient un accesseur, et la table privée du fichier principal, vue quand le chargeur écrit `chargeur.m = table` (accesseur temporaire sur `Function.prototype`, retiré à l'évènement `load`). Les factories sont transformées avant leur première exécution. Une factory qui ne peut pas être reconstruite reste inchangée ; un module patché qui échoue est remplacé par l'original. La règle « unique ou désactivé » est vérifiée dans la table principale, puis dans chaque groupe. La reconstruction utilise `Function`, que la CSP de Discord autorise (`unsafe-eval`).
+9. **Fermeture.** `RunEvent::Exit` appelle `stop_all()`, qui arrête les plugins dans l'ordre inverse du démarrage.
+
+## 3. Règles de sécurité
+
+| Règle | Où elle est appliquée |
+|---|---|
+| La page web n'a accès qu'aux commandes strictement nécessaires | `capabilities/discord-window.json` : commandes de déplacement, réduction, agrandissement, fermeture et lecture/sauvegarde de la configuration, uniquement sur `main` et les domaines officiels. Les réglages Oxalis sont rendus dans la page Discord, sans fenêtre locale séparée. |
+| La fenêtre ne quitte pas les domaines autorisés | `on_navigation` bloque toute navigation de premier niveau vers une autre adresse (`boot::is_allowed_url`). |
+| Aucune seconde fenêtre n'est ouverte | `on_new_window` refuse toujours ; un lien HTTPS sans identifiants est confié au navigateur par défaut (`links.rs`). |
+| Les adresses ne sont pas journalisées en entier | Seuls le schéma et le site apparaissent dans les messages (navigation bloquée, lien refusé). |
+| La page ne reçoit que le nécessaire | Les données de démarrage sont intégrées au script d'initialisation. Le seul canal de retour est la configuration, revalidée par `save_config` (schéma et adresse du client). |
+| Seuls les domaines officiels sont chargés | `boot::client_url` dans l'application et `ALLOWED_HOSTS` dans l'exécutant. |
+| Pas de code `unsafe` dans les crates Oxalis | `unsafe_code = "forbid"` dans `[workspace.lints]`. |
+| Une mise à jour vient forcément de nous | `updates.rs` : signature vérifiée avec la clé publique compilée dans l'application, numéro de version signé (`requireSignedVersion`), HTTPS obligatoire en version publiée. La page ne choisit ni l'adresse ni le fichier, et les commandes du module Tauri lui restent fermées. |
+| Aucun rapport ne part sans accord | `journal.rs` écrit seulement sur l'ordinateur ; aucune fonction n'envoie le rapport. La personne le lit, puis le copie ou publie elle-même le ticket GitHub. `clean` retire adresses complètes, jetons, identifiants, courriels, adresses IP et dossier personnel avant l'écriture. |
+| Pas de droits administrateur | Installateur NSIS en `installMode: currentUser`. |
+| Pas d'injection, de certificat ni de proxy | Décision d'architecture (addendum 1 du dossier de phase 1). |
+
+## 4. Système de patch
+
+### 4.1 Principe
+
+Un patch cible **un seul** module du client web :
+
+- `find` : texte littéral qui doit apparaître dans **exactement un** module ;
+- `replacements` : liste ordonnée de couples motif/modèle appliqués à ce module.
+
+**Règle « unique ou désactivé ».** Si `find` n'apparaît dans aucun module (`not_found`) ou dans plusieurs (`ambiguous`), seul ce patch est désactivé. Le reste du client fonctionne normalement.
+
+**Atomicité.** Chaque remplacement doit trouver au moins une correspondance, sinon *aucun* remplacement du patch n'est appliqué (`replacement_failed`).
+
+**Ordre.** `find` est toujours cherché dans le code d'origine des modules. Les remplacements, eux, s'appliquent au code courant, qui inclut les patchs précédents sur le même module.
+
+États possibles : `applied`, `not_found`, `ambiguous`, `replacement_failed`, `invalid`.
+
+### 4.2 Deux implémentations, une seule spécification
+
+| | Rust (`oxalis-patch`) | TypeScript (`runner/src/patch.ts`) |
+|---|---|---|
+| Rôle | **Référence** : valide les patchs à l'enregistrement, servira au diagnostic hors ligne | Applique les patchs dans la page |
+| Moteur | crate `regex` | `RegExp` |
+
+Les deux implémentations sont testées sur les **mêmes cas** (`fixtures/patch-cases.json`). Toute modification des règles doit être faite des deux côtés, avec un cas ajouté au fichier commun.
+
+### 4.3 Syntaxe portable des motifs
+
+Seules les constructions qui ont **le même sens** en Rust et en JavaScript sont acceptées :
+
+| Autorisé | Refusé (raison) |
+|---|---|
+| Littéraux, `.`, `^`, `$`, `\|`, `*`, `+`, `?`, quantificateurs non gourmands | `(?i)` et autres drapeaux en ligne (absents de JS) |
+| `{n}`, `{n,}`, `{n,m}` | `{` ou `}` non échappés (littéral en JS, erreur en Rust) |
+| `(…)`, `(?:…)`, `(?<nom>…)` | `(?=…)`, `(?!…)`, `(?<=…)` (non pris en charge par `regex`) |
+| `\d \D \w \W \s \S \b \B \n \r \t \f \v` | `\pL`, `\A`, `\z`, `\Q`… (absents de JS ou de sens différent) |
+| `\xHH`, `\uHHHH`, ponctuation échappée | `\<`, `\>` (limites de mot en Rust, caractères en JS) |
+| Classes `[…]`, `[^…]` | `[` non échappé dans une classe, `&&`, `--`, `~~`, `[:alpha:]` (ensembles Rust) |
+| Jusqu'à 9 groupes de capture | Plus de 9 (`$12` a un sens différent selon le moteur) |
+
+**Écart connu.** En Rust, `\d`, `\w`, `\s` et `\b` reconnaissent aussi les caractères Unicode, alors qu'en JavaScript ils se limitent à l'ASCII. Le code minifié du client est presque entièrement en ASCII, mais un motif qui vise du texte accentué peut se comporter différemment.
+
+**Modèle de remplacement :** `$1` à `$9`, `$&` (correspondance entière) et `$$` (dollar). Toute autre séquence `$…` est refusée, y compris `$0`, `$<nom>`, `` $` `` et `$'`. Un groupe non capturé est remplacé par une chaîne vide.
+
+**Remplacement global :** par défaut, seule la première correspondance est remplacée. `global: true` les remplace toutes.
+
+## 5. Plugins
+
+### 5.1 Niveaux prévus
+
+| Niveau | Technologie | État |
+|---|---|---|
+| 1 | Plugins Rust intégrés (trait `Plugin`) | ✅ API et gestionnaire en place |
+| 2 | Plugins WASM isolés (wasmtime) | Phase 4 |
+| 3 | Plugins personnels : style, script et patchs lus dans un dossier (§5.5) | ✅ En place |
+
+### 5.2 Manifeste
+
+`id` (minuscules, chiffres, tirets, 64 caractères au plus), `name`, `description`, `authors`, `version` (SemVer), `api` (exigence SemVer, `^0.1` par défaut), `dependencies`, `permissions`, `required`, `enabled_by_default`.
+
+Un auteur a un nom et, au choix, son identifiant Discord, qui sert à ouvrir son profil. Sa photo est demandée au client Discord à l'ouverture de la page (`users.ts`) : le client répond de mémoire, ou charge ce profil public s'il ne le connaît pas. Oxalis ne lit pas le jeton et n'appelle pas l'API lui-même. Si la fonction interne change, l'initiale reste affichée.
+
+Permissions actuelles : `client_patches`, `styles`, `scripts`, `storage`, `notifications`, `clipboard`. Un plugin qui fournit des patchs, un style ou un script sans la permission correspondante est refusé à l'enregistrement.
+
+### 5.3 Cycle de vie
+
+- **Enregistrement** (`register`) : validation du manifeste, de la compatibilité d'API, de l'unicité de l'identifiant, des permissions et de **chaque patch**. Rien n'est démarré.
+- **Activation** : un plugin est actif s'il est `required`, sinon selon le choix de l'utilisateur, sinon selon `enabled_by_default`. Activer un plugin démarre aussi ses dépendances, même si elles sont désactivées dans la configuration.
+- **Ordre** : parcours en profondeur, les dépendances passent d'abord. Un cycle, une dépendance manquante ou une dépendance en échec n'affecte que les plugins concernés.
+- **Isolation** : `start` et `stop` sont exécutés dans `catch_unwind`, donc une panique met seulement le plugin en échec. C'est pourquoi le profil release garde `panic = "unwind"`.
+- **Arrêt** : `stop_plugin(id)` arrête d'abord les plugins qui dépendent de `id`, et refuse si l'un d'eux est `required`. `stop_all` arrête tout dans l'ordre inverse du démarrage.
+
+### 5.4 Compatibilité de l'API
+
+L'API suit SemVer. Tant qu'elle est en `0.x`, une version mineure peut casser les plugins, d'où l'exigence `^0.1`, qui n'accepte que les `0.1.x`.
+
+### 5.5 Plugins personnels
+
+`user_plugins.rs` lit au démarrage `%APPDATA%\org.oxalis.desktop\plugins`, un sous-dossier par plugin : `plugin.toml`, puis `style.css` et `script.js` au choix.
+
+- L'identifiant est le nom du dossier. Les permissions sont déduites du contenu et affichées sur la carte du plugin.
+- Un plugin personnel est toujours désactivé au départ et ne peut pas se déclarer `required` : `plugin.toml` n'a pas ces champs, et un champ inconnu est refusé.
+- Un dossier refusé (fichier illisible, plus de 2 Mo, identifiant déjà pris, patch invalide) apparaît dans la page Plugins avec la raison ; les autres plugins démarrent normalement.
+- Le dossier et son exemple sont créés à la première ouverture depuis la page Plugins. Un dossier existant n'est jamais modifié.
+- `runner/src/plugin-assets.ts` ajoute les styles puis exécute les scripts une fois la page prête, chacun isolé des erreurs des autres. Le mode sans échec n'en exécute aucun. Un script reçoit la variable `oxalis`, avec `loadUser(id)` : profil public d'un compte, demandé au client Discord ; `memberCounts(serveur)` et `onMemberCounts(fonction)` : nombres de membres lus dans la mémoire du client ; `memberCountLabel(sorte, nombre)` : leur texte dans la langue de Discord. Les scripts intégrés ne reçoivent pas d'accès général aux données de Discord.
+
+**Ce n'est pas un bac à sable** : un script ou un patch a les mêmes droits que la page, donc accès au compte connecté et aux commandes IPC accordées. La page Plugins le rappelle.
+
+## 6. Configuration
+
+Fichier TOML, schéma v1 :
+
+```toml
+schema_version = 1
+
+[general]
+client_url = "https://discord.com/app"
+safe_mode = false # true : ni patch, ni réglages de partage d'écran
+start_minimized = false
+custom_titlebar = true
+screen_share_picker = true
+taskbar_badge = true
+taskbar_flash = true
+always_on_top = false
+blur_inactive = false
+night_filter = false
+title_clock = false
+
+[plugins.exemple]
+enabled = true
+[plugins.exemple.settings]
+cle = "valeur"
+```
+
+Chaque option booléenne de `[general]` doit être proposée dans la page Paramètres (`SECTIONS` dans `settings.ts`, textes dans `i18n.ts`) : un test compare les deux listes. Les options s'appliquent au démarrage suivant, sauf celles de la liste `LIVE` de `settings.ts`, prises en compte aussitôt.
+
+Les champs inconnus sont ignorés, ce qui permet de lire un fichier écrit par une version plus récente tant que le schéma ne change pas. Toute évolution incompatible du format demande d'incrémenter `CURRENT_SCHEMA` et d'ajouter une étape dans `migrate()`.
+
+## 7. Décisions
+
+| # | Décision | Raison |
+|---|---|---|
+| D1 | Tauri 2 + client web officiel | Option A, retenue en phase 1 |
+| D2 | Système de patch écrit par nous, sans code Vencord | Choix utilisateur ; laisse libre le choix de la licence (Vencord est sous GPL) |
+| D3 | Rust comme référence pour les patchs, TS comme simple exécutant | Garder un maximum de logique en Rust tout en agissant dans la page |
+| D4 | Données de démarrage passées dans le script d'initialisation plutôt que par l'IPC | Surface IPC limitée aux exceptions D8, D13, D15 et D16 |
+| D5 | Sous-ensemble portable des expressions régulières | Garantir le même comportement en Rust et en JS |
+| D6 | `rust-version = 1.92` | Version minimale demandée par Tauri 2.13 |
+| D7 | Bibliothèques dans `default-members`, application à part | `cargo test` reste rapide ; Tauri se compile seulement quand c'est nécessaire |
+| D8 | Exception IPC : quatre commandes de fenêtre pour la page | Barre de titre Oxalis (validée par l'utilisateur). Risque accepté : au pire, une page compromise peut déplacer, réduire, agrandir ou fermer la fenêtre. |
+| D10 | Pastille des mentions lue dans le titre de la page, côté Rust (`on_document_title_changed`), et affichée avec `set_overlay_icon` | Aucun accès IPC ajouté pour la page ; mécanisme standard de Windows. `set_badge_count` de Tauri ne fait rien sous Windows (vérifié dans `tauri-runtime-wry`). Dessin vectoriel lissé en Rust, sans dépendance. |
+| D12 | Pastille dessinée à la taille exacte affichée (16 px × échelle) avec Segoe UI Semibold, lue sur le poste, aux proportions du client officiel (mesurées, images non copiées) ; dépendance `ab_glyph` (Rust pur, sans `unsafe` exposé) | Une image de 32 px réduite par Windows est floue et déformée. La police n'est pas redistribuée ; des chiffres vectoriels servent de secours. |
+| D11 | Pas de logo Discord comme icône d'Oxalis | Marque déposée : risque de confusion avec l'application officielle |
+| D9 | Partage d'écran en deux étapes : fenêtre Oxalis, puis sélecteur natif | WebView2 ne permet pas à l'application de fournir la source capturée. Option B retenue ; une capture native en Rust (option C) reste possible après la phase 5. |
+| D13 | Exception IPC : lecture et sauvegarde de la configuration, lecture de la liste des plugins | Réglages Oxalis intégrés à ceux de Discord, sans fenêtre séparée. Risque accepté : une page compromise peut modifier les options, mais pas charger un autre site. |
+| D14 | Fenêtre créée sans ombre ni redimensionnement, puis `set_shadow(true)` et `set_resizable(true)` | Quand la barre des tâches se masque automatiquement, tao laisse 1 px hors de la zone cliente en mode agrandi : il gardait des pixels blancs de la création. L'ordre compte : les poignées de redimensionnement doivent être créées après l'ombre. |
+| D15 | Exception IPC : `open_plugins_folder`, sans paramètre | Ouvre dans l'Explorateur le seul dossier des plugins, au chemin fixé par Oxalis. La page ne peut ni choisir un chemin, ni lire ou écrire dans ce dossier. |
+| D16 | Exception IPC : `restart_app`, sans paramètre | Bouton « Redémarrer » après un changement. Fermeture normale (`request_restart`), puis relance du même exécutable. Risque accepté : une page compromise peut relancer Oxalis. |
+| D17 | Mise à jour intégrée avec `tauri-plugin-updater` (TLS de Windows) ; exception IPC : `check_update` et `install_update`, sans paramètre | Passer à une nouvelle version sans désinstaller. Adresse et clé publique sont ajoutées par `tools/release.mjs` à la publication : le dépôt n'en contient pas, et une version compilée à la main ne contacte personne. Installation silencieuse (`quiet`), car la page affiche déjà la progression. Risque accepté : une page compromise peut déclencher l'installation d'une version signée plus récente. |
+| D18 | Page masquée (`Webview::hide`) quand la fenêtre est réduite, et `IntensiveWakeUpThrottling` désactivée | WebView2 n'est pas prévenu de la réduction et continue à dessiner. La limite des réveils à un par minute est retirée pour garder les notifications à l'heure. Essayés sans gain net, donc écartés : limite de mémoire graphique, `--optimize-for-size`, mode « petit appareil ». `MemoryUsageTargetLevel` demanderait du code `unsafe` pour environ 10 Mo. |
+| D19 | Une seule fenêtre, avec `tauri-plugin-single-instance` | Un second lancement ajoutait environ 350 Mo. Le verrou porte l'identifiant de l'application et se libère avant un redémarrage ou une mise à jour. |
+| D20 | Textes écrits dans Oxalis, un fichier par langue de Discord | Les textes internes de Discord portent des noms illisibles qui changent, et la plupart des phrases d'Oxalis n'y existent pas. Chaque langue est une fonction : seule celle affichée est créée en mémoire. TypeScript refuse un texte oublié, et un test compare la liste à celle de Discord. |
+| D21 | Journal local et partage volontaire, sans serveur ni clé d'envoi | Une clé cachée dans l'application serait vite extraite, et un envoi automatique priverait la personne du choix. Trois commandes limitées à la page : `log_problem`, `take_problem`, `get_report`. Le dépôt vient de l'adresse des mises à jour : rien à configurer. |
+
+## 8. Fonctions de l'exécutant
+
+Ces fonctions s'activent dans `[general]` de la configuration. Les deux premières sont transmises à l'exécutant dans `Boot.features` ; la pastille et le clignotement sont gérés côté Rust.
+
+| Fonction | Option | Par défaut | Mode sans échec |
+|---|---|---|---|
+| Barre de titre Oxalis (`titlebar.ts`) | `custom_titlebar` | activée | **reste active** : sans elle, la fenêtre n'aurait plus de boutons |
+| Réglages avant le partage d'écran (`screenshare.ts`) | `screen_share_picker` | activé | désactivé |
+| Pastille des mentions (`badge.rs`) | `taskbar_badge` | activée | reste active |
+| Clignotement de l'icône à chaque mention (`badge.rs`) | `taskbar_flash` | activé | reste actif |
+| Menu du clic droit, panneaux du moteur web (`context-menu.ts`) | aucune | actif | désactivé |
+| Fenêtre au premier plan (`main.rs`) | `always_on_top` | désactivée | reste active |
+| Flou en arrière-plan, filtre du soir, heure (`extras.ts`) | `blur_inactive`, `night_filter`, `title_clock` | désactivés | désactivés |
+| Double-clic pour répondre ou modifier (plugin `double-click`) | `[plugins.double-click] enabled` | désactivé | désactivé |
+| Vrai nom dans les mentions inconnues (plugin `valid-mentions`) | `[plugins.valid-mentions] enabled` | désactivé | désactivé |
+| Nombre de membres (plugin `member-count`) | `[plugins.member-count] enabled` | désactivé | désactivé |
+| Recherche et proposition des mises à jour (`updates.ts`) | aucune | active dans les versions publiées | **reste active** : une nouvelle version peut corriger le problème |
+| Réglages Oxalis et `Ctrl+,` (`settings.ts`) | aucune | toujours actifs | restent actifs, pour pouvoir quitter ce mode |
+
+**Barre de titre.** Shadow DOM fermé, construite avec l'API DOM et `adoptedStyleSheets`, sans `innerHTML` ni balise `<style>`, pour respecter la CSP de la page. Les couleurs reprennent les variables CSS de la page quand elles existent. Pas de barre séparée : les boutons (← → à gauche ; réduire, agrandir et fermer à droite) se placent **sur la barre du client web** (`[class^="base_"] > [class^="bar_"]`, 32 px), qui leur fait de la place. Cette place est réservée **en style en ligne** directement sur les éléments du client : `padding-left` sur la barre, `margin-right` sur `trailing_…` (boîte de réception, aide), ce qui marche que le client les place en flex ou en position absolue. Un `MutationObserver`, limité à un passage par image, réapplique ces styles à chaque nouveau rendu. Si un chevauchement persiste malgré tout, un avertissement `[Oxalis] chevauchement de la barre` apparaît une fois dans la console. Un séparateur vertical précède les boutons, comme dans l'application officielle. On ne cible que le préfixe des classes, car leur suffixe change à chaque version du client. Sans cette barre (page de connexion), les boutons flottent et les 32 px du haut servent de poignée. Les flèches se grisent grâce à l'API Navigation de Chromium. Cliquer-glisser déplace la fenêtre, un double-clic l'agrandit ou la restaure. Le déplacement n'est demandé qu'après 4 px de mouvement : demandé dès l'appui, un clic bref laisserait tao croire qu'il est toujours en cours. La position des icônes n'est relue que lorsque la marge vient d'être posée, car cette lecture force un calcul de mise en page.
+
+**Affichages natifs.** Discord bloque le clic droit partout, sauf sur les liens, les images, les champs simples et le texte sélectionné, où le moteur web affichait son menu. `context-menu.ts` ne traite que ces cas : il se réinscrit au début de chaque clic droit pour décider après Discord. `downloads.rs` choisit un nom libre dans Téléchargements et prévient la page par l'évènement `oxalis:download`. Les listes utilisent `appearance: base-select` (Chromium 135 et plus ; sinon la liste native revient). Restent natifs : le choix de la source d'un partage d'écran, les demandes d'autorisation (micro, caméra, notifications, lecture du presse-papiers), le choix d'un fichier et le menu des contenus intégrés d'autres sites.
+
+**Options de confort.** Le flou et le filtre sont deux calques transparents aux clics, sous nos boutons ; aucun élément de Discord n'est modifié. Au chargement, la page relit la configuration avec `get_config` plutôt que `Boot`, car ces options peuvent changer sans redémarrage. `save_config` applique lui-même `always_on_top` : aucune permission de fenêtre n'est ajoutée. Cette option est suspendue quand la fenêtre est agrandie (`update_always_on_top`), sinon une barre des tâches qui se masque automatiquement ne pourrait plus apparaître.
+
+**Réglages intégrés.** Un `MutationObserver` posé sur `document` (sa racine n'existe pas encore quand le script démarre) repère les réglages utilisateur grâce aux attributs `data-settings-sidebar-item`. La catégorie Oxalis (Paramètres, À propos, Plugins) est placée après celle de l'application et construite sur son modèle pour en garder l'apparence. Ses pages recouvrent le contenu de Discord, qui reste monté derrière. À la fermeture ou au clic sur une autre rubrique, tout ce qui a été modifié est rendu à Discord avant que son propre gestionnaire ne réagisse. `Ctrl+,` ouvre la page Paramètres ; il est ignoré si une autre fenêtre modale est affichée ou si un champ des réglages est en cours de saisie. Les changements sont enregistrés un par un, dès le clic ; en cas d'échec, le contrôle revient à la valeur enregistrée. La langue vient de l'attribut `lang` que Discord met sur la page, relu à chaque ouverture ; l'anglais sert de secours. La page Plugins liste les plugins de `get_plugins`, sauf `oxalis-info`, simple vérification interne.
+
+**Mises à jour.** `updates.ts` garde un état unique, affiché par le message en bas à droite et par « À propos ». La recherche automatique échoue en silence ; celle demandée par l'utilisateur affiche l'erreur. « Plus tard » cache cette version jusqu'au prochain lancement. `install_update` refait lui-même la recherche, télécharge, vérifie, arrête les plugins, puis lance l'installeur, qui remplace les fichiers et rouvre Oxalis. La configuration et la session sont dans d'autres dossiers et ne sont pas touchées. Rust envoie le pourcentage par l'évènement `oxalis:update`.
+
+**Rapport de problème.** `warn` note un détail, `fail` un vrai problème (`log.ts`). `report.ts` note aussi les exceptions non rattrapées, si la première ligne de leur pile est dans un fichier d'Oxalis : Discord relance les erreurs, donc le fichier annoncé par le navigateur est toujours le sien. Un plugin personnel en panne est noté sans être proposé. Un problème est proposé une fois par version, et une seule question est posée par lancement. Un arrêt brutal est proposé au lancement suivant. Le journal tient dans deux fichiers de 128 Ko, avec 300 messages différents au plus par lancement. Une panne du moteur web lui-même, ou un arrêt avant l'ouverture du dossier d'Oxalis, n'est pas notée.
+
+**Partage d'écran.** `navigator.mediaDevices.getDisplayMedia` est remplacé. Notre fenêtre (résolution, images par seconde, son) s'affiche d'abord, puis l'appel d'origine est fait avec les contraintes fusionnées (`buildConstraints`). Le clic sur « Continuer » compte comme une action de l'utilisateur, ce qui autorise l'ouverture du sélecteur natif. Si notre fenêtre échoue, le partage fonctionne sans elle. Le dernier choix est gardé pendant la session.

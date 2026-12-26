@@ -1,0 +1,19 @@
+{
+  "name": "oxalis-runner",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Exécutant TypeScript d'Oxalis : applique dans le client web les patchs validés par le cœur Rust.",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --format=iife --global-name=OxalisRunner --target=chrome120 --minify --charset=utf8 --legal-comments=none --outfile=dist/oxalis-runner.js",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/context-menu.test.ts test/double-click.test.ts test/extras.test.ts test/i18n.test.ts test/member-count.test.ts test/members.test.ts test/patch.test.ts test/plugin-assets.test.ts test/report.test.ts test/screenshare.test.ts test/settings.test.ts test/startup.test.ts test/titlebar.test.ts test/updates.test.ts test/users.test.ts test/valid-mentions.test.ts test/webpack-interceptor.test.ts",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.9.0"
+  }
+}

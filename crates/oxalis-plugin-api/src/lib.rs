@@ -1,0 +1,286 @@
+// Copyright (c) 2026 Ezeril et Nexon
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+
+use serde::{Deserialize, Serialize};
+
+pub use oxalis_patch::{Patch, Replacement};
+pub use semver;
+
+pub const API_VERSION: semver::Version = semver::Version::new(0, 1, 0);
+
+pub fn current_api_requirement() -> semver::VersionReq {
+    semver::VersionReq {
+        comparators: vec![semver::Comparator {
+            op: semver::Op::Caret,
+            major: API_VERSION.major,
+            minor: Some(API_VERSION.minor),
+            patch: None,
+            pre: semver::Prerelease::EMPTY,
+        }],
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum Permission {
+    ClientPatches,
+    Styles,
+    Scripts,
+    Storage,
+    Notifications,
+    Clipboard,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Author {
+    pub name: String,
+    pub discord: Option<String>,
+}
+
+impl Author {
+    pub fn new(name: impl Into<String>) -> Self {
+        Self {
+            name: name.into(),
+            discord: None,
+        }
+    }
+
+    #[must_use]
+    pub fn discord(mut self, id: impl Into<String>) -> Self {
+        self.discord = Some(id.into());
+        self
+    }
+}
+
+pub fn is_valid_discord_id(id: &str) -> bool {
+    (17..=20).contains(&id.len()) && id.bytes().all(|b| b.is_ascii_digit())
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PluginManifest {
+    pub id: String,
+    pub name: String,
+    pub description: String,
+    pub authors: Vec<Author>,
+    pub version: semver::Version,
+    pub api: semver::VersionReq,
+    pub dependencies: Vec<String>,
+    pub permissions: Vec<Permission>,
+    pub required: bool,
+    pub enabled_by_default: bool,
+}
+
+impl PluginManifest {
+    pub fn new(id: impl Into<String>, name: impl Into<String>, version: semver::Version) -> Self {
+        Self {
+            id: id.into(),
+            name: name.into(),
+            description: String::new(),
+            authors: Vec::new(),
+            version,
+            api: current_api_requirement(),
+            dependencies: Vec::new(),
+            permissions: Vec::new(),
+            required: false,
+            enabled_by_default: false,
+        }
+    }
+
+    #[must_use]
+    pub fn description(mut self, text: impl Into<String>) -> Self {
+        self.description = text.into();
+        self
+    }
+
+    #[must_use]
+    pub fn author(mut self, author: Author) -> Self {
+        self.authors.push(author);
+        self
+    }
+
+    #[must_use]
+    pub fn api(mut self, requirement: semver::VersionReq) -> Self {
+        self.api = requirement;
+        self
+    }
+
+    #[must_use]
+    pub fn depends_on(mut self, id: impl Into<String>) -> Self {
+        self.dependencies.push(id.into());
+        self
+    }
+
+    #[must_use]
+    pub fn permission(mut self, permission: Permission) -> Self {
+        if !self.permissions.contains(&permission) {
+            self.permissions.push(permission);
+        }
+        self
+    }
+
+    #[must_use]
+    pub fn required(mut self) -> Self {
+        self.required = true;
+        self
+    }
+
+    #[must_use]
+    pub fn enabled_by_default(mut self, enabled: bool) -> Self {
+        self.enabled_by_default = enabled;
+        self
+    }
+
+    pub fn has_permission(&self, permission: Permission) -> bool {
+        self.permissions.contains(&permission)
+    }
+
+    pub fn validate(&self) -> Result<(), ManifestError> {
+        if !is_valid_plugin_id(&self.id) {
+            return Err(ManifestError::InvalidId(self.id.clone()));
+        }
+        if !self.api.matches(&API_VERSION) {
+            return Err(ManifestError::IncompatibleApi {
+                id: self.id.clone(),
+                required: self.api.clone(),
+            });
+        }
+        for dep in &self.dependencies {
+            if dep == &self.id {
+                return Err(ManifestError::SelfDependency(self.id.clone()));
+            }
+            if !is_valid_plugin_id(dep) {
+                return Err(ManifestError::InvalidDependency(
+                    self.id.clone(),
+                    dep.clone(),
+                ));
+            }
+        }
+        Ok(())
+    }
+}
+
+pub fn is_valid_plugin_id(id: &str) -> bool {
+    let bytes = id.as_bytes();
+    !bytes.is_empty()
+        && bytes.len() <= 64
+        && bytes[0].is_ascii_lowercase()
+        && bytes[bytes.len() - 1] != b'-'
+        && !id.contains("--")
+        && bytes
+            .iter()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || *b == b'-')
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum ManifestError {
+    #[error("identifiant de plugin invalide « {0} » (attendu : minuscules, chiffres et tirets)")]
+    InvalidId(String),
+    #[error("le plugin « {id} » vise l'API {required}, incompatible avec l'API {api}", api = API_VERSION)]
+    IncompatibleApi {
+        id: String,
+        required: semver::VersionReq,
+    },
+    #[error("le plugin « {0} » dépend de lui-même")]
+    SelfDependency(String),
+    #[error("le plugin « {0} » déclare une dépendance invalide « {1} »")]
+    InvalidDependency(String, String),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("{0}")]
+pub struct PluginError(pub String);
+
+impl PluginError {
+    pub fn new(message: impl Into<String>) -> Self {
+        Self(message.into())
+    }
+}
+
+#[derive(Debug)]
+pub struct PluginContext<'a> {
+    settings: &'a toml::Table,
+}
+
+impl<'a> PluginContext<'a> {
+    pub fn new(settings: &'a toml::Table) -> Self {
+        Self { settings }
+    }
+
+    pub fn settings(&self) -> &toml::Table {
+        self.settings
+    }
+}
+
+pub trait Plugin: Send {
+    fn manifest(&self) -> &PluginManifest;
+
+    fn patches(&self) -> Vec<Patch> {
+        Vec::new()
+    }
+
+    fn style(&self) -> Option<&str> {
+        None
+    }
+
+    fn script(&self) -> Option<&str> {
+        None
+    }
+
+    fn start(&mut self, _ctx: &PluginContext<'_>) -> Result<(), PluginError> {
+        Ok(())
+    }
+
+    fn stop(&mut self) -> Result<(), PluginError> {
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn plugin_ids() {
+        for ok in ["a", "message-logger", "x2", "a-b-c"] {
+            assert!(is_valid_plugin_id(ok), "{ok}");
+        }
+        for bad in ["", "A", "1abc", "a--b", "a-", "a_b", "é", &"a".repeat(65)] {
+            assert!(!is_valid_plugin_id(bad), "{bad}");
+        }
+    }
+
+    #[test]
+    fn discord_ids() {
+        assert!(is_valid_discord_id("638010023087177729"));
+        for bad in ["", "123", "63801002308717772a", "638010023087177729/.."] {
+            assert!(!is_valid_discord_id(bad), "{bad}");
+        }
+    }
+
+    #[test]
+    fn default_manifest_is_valid() {
+        let m = PluginManifest::new("demo", "Démo", semver::Version::new(1, 0, 0));
+        assert_eq!(m.validate(), Ok(()));
+    }
+
+    #[test]
+    fn incompatible_api_is_refused() {
+        let m = PluginManifest::new("demo", "Démo", semver::Version::new(1, 0, 0))
+            .api(semver::VersionReq::parse("^9").unwrap());
+        assert!(matches!(
+            m.validate(),
+            Err(ManifestError::IncompatibleApi { .. })
+        ));
+    }
+
+    #[test]
+    fn self_dependency_is_refused() {
+        let m =
+            PluginManifest::new("demo", "Démo", semver::Version::new(1, 0, 0)).depends_on("demo");
+        assert_eq!(
+            m.validate(),
+            Err(ManifestError::SelfDependency("demo".into()))
+        );
+    }
+}
