@@ -6,6 +6,7 @@ import { currentStrings, PLUGIN_TEXTS, type OptionText, type Strings } from "./i
 import { checkUpdate, installUpdate, onUpdateState, updateState, updateText } from "./updates.ts";
 import { currentPhoto } from "./users.ts";
 import { fail, warn } from "./log.ts";
+import { onPageChange, type Has } from "./page.ts";
 import { openReport, reportPlugin } from "./report.ts";
 import { SCREENSHARE_ID, isListOpen } from "./screenshare.ts";
 
@@ -17,7 +18,8 @@ const STYLE_ID = "oxalis-settings-style";
 const OPEN_ATTR = "data-oxalis-settings-open";
 const OBSERVER = Symbol.for("oxalis.settings.observer");
 
-const APP_PANELS = ["system_panel", "language_and_time_panel", "appearance_panel", "voice_and_video_panel"];
+const APP_PANELS = ["system_panel", "language_and_time_panel", "appearance_panel", "voice_and_video_panel"]
+  .map((id) => `[data-settings-sidebar-item="${id}"]`).join(",");
 const OPEN_TIMEOUT_MS = 5000;
 
 type Invoke = (command: string, args?: Record<string, unknown>) => Promise<any>;
@@ -650,14 +652,18 @@ export function matchesSearch(query: string, title: string): boolean {
   return ["oxalis", title.toLowerCase()].some((name) => name.includes(wanted));
 }
 
-function sync(): void {
+let panel: Element | null = null;
+
+export function sync(has: Has): void {
   if (page && !page.root.isConnected) page = null;
+  if (panel && !panel.isConnected) panel = null;
   let group = document.getElementById(GROUP_ID);
+  if (!group && !panel && !has(APP_PANELS)) return;
   if (group && group.lang !== currentStrings().language) {
     group.remove();
     group = null;
   }
-  const panel = document.querySelector(APP_PANELS.map((id) => `[data-settings-sidebar-item="${id}"]`).join(","));
+  panel = document.querySelector(APP_PANELS);
   const list = panel?.parentElement;
   if (!group) {
     if (!list) return;
@@ -725,16 +731,7 @@ export function installSettings(version: string): void {
   Object.defineProperty(global, OBSERVER, { value: true });
   appVersion = version;
 
-  let scheduled = false;
-  const schedule = (): void => {
-    if (scheduled) return;
-    scheduled = true;
-    window.requestAnimationFrame(() => {
-      scheduled = false;
-      sync();
-    });
-  };
-  new MutationObserver(schedule).observe(document, { childList: true, subtree: true });
+  onPageChange(sync);
 
   window.addEventListener("click", (event) => {
     if (page && event.target instanceof Element && event.target.closest("aside [data-list-item-id]")) closePage();

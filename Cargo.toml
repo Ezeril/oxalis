@@ -15,7 +15,7 @@ default-members = [
 ]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.92"
 license = "PolyForm-Noncommercial-1.0.0"
@@ -29,9 +29,11 @@ oxalis-core = { path = "crates/oxalis-core" }
 
 ab_glyph = "0.2"
 regex = "1"
+reqwest = { version = "0.13", default-features = false, features = ["gzip", "native-tls", "system-proxy"] }
 semver = { version = "1", features = ["serde"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sysinfo = { version = "0.38", default-features = false, features = ["system"] }
 thiserror = "2"
 toml = "0.8"
 tauri = { version = "2", features = [] }

@@ -22,23 +22,23 @@ function start(t: TestContext, lang: string) {
   const blocks: ReturnType<typeof newBlock>[] = [];
   const page = { blocks, counts: { total: 1234 as number | null, online: 56 as number | null, voice: 0 }, frames: [] as (() => void)[], broken: false, reads: 0, listeners: 0, stopped: false };
   let changed = (): void => {};
-  let mutated = (): void => {};
+  let mutated = (_: (selector: string) => boolean): void => {};
   const document = { documentElement: { lang }, getElementsByClassName: () => blocks, createElement: () => ({ dataset: {}, setAttribute() {} }) };
   Object.defineProperty(globalThis, "document", { value: document, configurable: true, writable: true });
   const problem = t.mock.fn();
   const oxalis = {
     problem,
     memberCountLabel,
+    onPageChange: (listener: typeof mutated) => { mutated = listener; return () => { page.stopped = true; }; },
     memberCounts: () => { page.reads++; if (page.broken) throw new Error("absent"); return page.counts; },
     onMemberCounts: (listener: () => void) => { page.listeners++; changed = listener; },
   };
-  Function("oxalis", "document", "MutationObserver", "requestAnimationFrame", script)(
+  Function("oxalis", "document", "requestAnimationFrame", script)(
     oxalis,
     document,
-    class { constructor(callback: () => void) { mutated = callback; } observe(): void {} disconnect(): void { page.stopped = true; } },
     (frame: () => void) => { page.frames.push(frame); },
   );
-  return Object.assign(page, { problem, change: () => changed(), mutate: () => mutated() });
+  return Object.assign(page, { problem, change: () => changed(), mutate: () => mutated((selector) => selector === ".oxalis-member-count" && blocks.length > 0) });
 }
 
 const labels = (block: ReturnType<typeof newBlock>) => block.items.map((item) => item.dataset.label?.replace(/\s/g, " "));

@@ -3,6 +3,7 @@
 
 import { currentStrings } from "./i18n.ts";
 import { TAG, fail, warn } from "./log.ts";
+import { onPageChange, type Has } from "./page.ts";
 import { windowControls } from "./window-controls.ts";
 
 export const BAR_HEIGHT = 32;
@@ -138,8 +139,13 @@ function zone(side: "left" | "right", ...children: HTMLElement[]): HTMLDivElemen
   return div;
 }
 
-function findBar(): HTMLElement | null {
-  return document.querySelector<HTMLElement>(BAR_SELECTOR);
+let bar: HTMLElement | null = null;
+
+function findBar(has: Has): HTMLElement | null {
+  if (!bar?.isConnected || !bar.matches(BAR_SELECTOR) || has(BAR_SELECTOR)) {
+    bar = document.querySelector<HTMLElement>(BAR_SELECTOR);
+  }
+  return bar;
 }
 
 function setImportant(el: HTMLElement, property: string, value: string): boolean {
@@ -171,8 +177,8 @@ export function setClock(shown: boolean): void {
   syncLayout();
 }
 
-export function syncLayout(): void {
-  const bar = findBar();
+export function syncLayout(has: Has = () => false): void {
+  const bar = findBar(has);
   if (!bar) return;
   setImportant(bar, "padding-left", `${LEFT_RESERVED + (clockShown ? CLOCK_WIDTH : 0)}px`);
   setImportant(bar, "box-sizing", "border-box");
@@ -194,18 +200,9 @@ export function syncLayout(): void {
 }
 
 function watchLayout(): void {
-  let scheduled = false;
-  const schedule = (): void => {
-    if (scheduled) return;
-    scheduled = true;
-    requestAnimationFrame(() => {
-      scheduled = false;
-      syncLayout();
-    });
-  };
-  new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
-  window.addEventListener("resize", schedule);
-  schedule();
+  onPageChange(syncLayout);
+  window.addEventListener("resize", () => syncLayout());
+  syncLayout();
 }
 
 function isDragArea(event: MouseEvent): boolean {
@@ -214,7 +211,7 @@ function isDragArea(event: MouseEvent): boolean {
   if (target.id === HOST_ID) return false;
   if (target.closest(INTERACTIVE)) return false;
   if (target.closest(BAR_SELECTOR)) return true;
-  return event.clientY <= BAR_HEIGHT && findBar() === null;
+  return event.clientY <= BAR_HEIGHT && findBar(() => true) === null;
 }
 
 export function dragOnMove(press: MouseEvent): void {

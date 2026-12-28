@@ -64,7 +64,6 @@ test("le partage d'écran suit son option et le mode sans échec", (t) => {
     const page = fakePage(t);
     start({ ...BOOT, safeMode, features: { ...BOOT.features, screenSharePicker } });
     assert.equal(page.pickerReplaced(), expected, `safeMode=${safeMode} option=${screenSharePicker}`);
-    assert.equal(page.observed.length, 1);
   }
 });
 
@@ -73,6 +72,7 @@ test("le mode sans échec n'exécute aucun plugin", (t) => {
     const page = fakePage(t);
     setGlobal("pluginRuns", 0);
     start({ ...BOOT, safeMode, plugins: [{ id: "demo", style: null, script: "pluginRuns++" }] });
+    Object.assign(page.document, { documentElement: { append() {} }, createElement: () => ({}) });
     page.document.dispatchEvent(new Event("DOMContentLoaded"));
     assert.equal((globalThis as { pluginRuns?: number }).pluginRuns, expected, `safeMode=${safeMode}`);
   }

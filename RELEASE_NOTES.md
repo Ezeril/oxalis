@@ -1,17 +1,19 @@
-# Oxalis 0.1.0
+# Oxalis 0.1.1
 
 *English below.*
 
-Première version publique d'Oxalis, un Discord de bureau pour Windows que tu peux régler et compléter avec des plugins.
+Oxalis affiche tes jeux, charge mieux les images et défile de façon plus fluide.
 
-- Une seule barre en haut, avec les boutons de la fenêtre dans celle de Discord.
-- Le nombre de mentions sur l'icône de la barre des tâches, qui clignote quand on te mentionne.
-- La résolution, la fluidité et le son choisis avant un partage d'écran.
-- Trois plugins : répondre d'un double-clic, réparer les mentions inconnues, afficher le nombre de membres. Tu peux aussi ajouter les tiens.
-- Des options de confort : toujours au premier plan, flou en arrière-plan, filtre chaud le soir, heure dans la barre.
-- Les 31 langues de Discord, et des mises à jour en un clic.
+- Le jeu lancé sur ton PC s'affiche sur ton profil, Minecraft compris. Le réglage de Discord « Partager mon activité » l'active ou le désactive.
+- Les images ne devraient plus rester bloquées plusieurs secondes après un moment sans activité.
+- Le défilement des messages, des serveurs et de la liste des membres est plus régulier. Lors de nos essais sur un écran 144 Hz : 144 images par seconde au lieu d'environ 100.
+- Le processeur travaille moins pendant le défilement.
+- La fenêtre suit mieux la souris quand tu changes sa taille.
+- Pour les créateurs de plugins : lire les données de Discord, agir dessus et ajouter un bouton à la liste des serveurs. Tout est dans [PLUGINS.md](https://github.com/Ezeril/oxalis/blob/main/PLUGINS.md).
 
-**Installer :** télécharge le fichier `Oxalis_0.1.0_x64-setup.exe` ci-dessous et ouvre-le. Il faut Windows 10 ou 11, à jour. Windows peut afficher « Windows a protégé votre ordinateur », car Oxalis est encore peu connu : clique sur « Informations complémentaires », puis « Exécuter quand même ».
+**Tu as déjà Oxalis ?** Il te propose cette version tout seul, avec un message en bas à droite. Tes réglages et ta connexion sont conservés.
+
+**Première installation :** télécharge le fichier `Oxalis_0.1.1_x64-setup.exe` ci-dessous et ouvre-le. Il faut Windows 10 ou 11, à jour. Windows peut afficher « Windows a protégé votre ordinateur », car Oxalis est encore peu connu : clique sur « Informations complémentaires », puis « Exécuter quand même ».
 
 **À savoir :** Discord n'autorise pas les clients modifiés. Utiliser Oxalis, surtout avec des plugins, peut entraîner des sanctions sur ton compte. Une mise à jour de Discord peut aussi masquer une partie d'Oxalis en attendant une correction.
 
@@ -21,16 +23,18 @@ Gratuit pour un usage non commercial, sous licence PolyForm Noncommercial 1.0.0.
 
 ---
 
-First public version of Oxalis, a desktop Discord for Windows that you can adjust and extend with plugins.
+Oxalis shows your games, loads images more reliably and scrolls more smoothly.
 
-- A single bar at the top, with the window buttons in Discord's own bar.
-- The number of mentions on the taskbar icon, which flashes when someone mentions you.
-- Resolution, smoothness and sound chosen before you share your screen.
-- Three plugins: double-click to reply, fix unknown mentions, show member count. You can also add your own.
-- Comfort options: always on top, blur in the background, warm filter in the evening, time in the bar.
-- All 31 Discord languages, and one-click updates.
+- The game running on your PC now shows on your profile, Minecraft included. Discord's own "Share my activity" setting turns it on or off.
+- Images should no longer hang for several seconds after a quiet moment.
+- Scrolling through messages, servers and the member list is steadier. In our tests on a 144 Hz screen: 144 frames per second instead of about 100.
+- The processor works less while you scroll.
+- The window follows the mouse better when you resize it.
+- For plugin creators: read Discord's data, act on it and add a button to the server list. See [PLUGINS.md](https://github.com/Ezeril/oxalis/blob/main/PLUGINS.md).
 
-**Install:** download `Oxalis_0.1.0_x64-setup.exe` below and open it. You need an up-to-date Windows 10 or 11. Windows may show "Windows protected your PC", because Oxalis is not widely known yet: click "More info", then "Run anyway".
+**Already have Oxalis?** It offers this version by itself, with a message at the bottom right. Your settings and login are kept.
+
+**First install:** download `Oxalis_0.1.1_x64-setup.exe` below and open it. You need an up-to-date Windows 10 or 11. Windows may show "Windows protected your PC", because Oxalis is not widely known yet: click "More info", then "Run anyway".
 
 **Good to know:** Discord does not allow modified clients. Using Oxalis, especially with plugins, can lead to action against your account. A Discord update can also hide part of Oxalis until it is fixed.
 

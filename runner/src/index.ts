@@ -5,6 +5,8 @@ import { TAG, fail, warn } from "./log.ts";
 import { runPatches, validate, type Patch } from "./patch.ts";
 import { installContextMenu } from "./context-menu.ts";
 import { startExtras } from "./extras.ts";
+import { startGames } from "./games.ts";
+import { installLayers } from "./layers.ts";
 import { reportPlugin, startReports } from "./report.ts";
 import { installScreenSharePicker } from "./screenshare.ts";
 import { startPluginAssets, type PluginAssets } from "./plugin-assets.ts";
@@ -59,9 +61,13 @@ export function start(boot: Boot): void {
 
   if (boot.features.screenSharePicker) safely("sélecteur de partage d'écran", installScreenSharePicker);
 
+  safely("isolation des listes", installLayers);
+
   safely("menu du clic droit", installContextMenu);
 
   safely("options de confort", () => startExtras(loadGeneral));
+
+  safely("détection des jeux", () => startGames());
 
   safely("styles et scripts des plugins", () => startPluginAssets(boot.plugins));
 

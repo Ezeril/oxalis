@@ -85,6 +85,31 @@ test("la position des icônes n'est relue que si la marge vient d'être posée",
   assert.equal(trailing.values.get("margin-right"), "155px");
 });
 
+test("la barre du haut n'est recherchée que si elle a pu changer", () => {
+  const newBar = () => fakeElement({ isConnected: true, matches: () => true, querySelector: () => null });
+  let current = newBar();
+  let searches = 0;
+  setGlobal("document", { querySelector: () => { searches += 1; return current; } });
+  const same = (): boolean => false;
+
+  for (let i = 0; i < 50; i += 1) syncLayout(same);
+  assert.equal(searches, 1);
+
+  Object.assign(current, { isConnected: false });
+  current = newBar();
+  syncLayout(same);
+  assert.deepEqual([searches, current.values.get("padding-left")], [2, "80px"], "barre remplacée");
+
+  Object.assign(current, { matches: () => false });
+  current = newBar();
+  syncLayout(same);
+  assert.deepEqual([searches, current.values.get("padding-left")], [3, "80px"], "barre qui n'en est plus une");
+
+  current = newBar();
+  syncLayout(() => true);
+  assert.deepEqual([searches, current.values.get("padding-left")], [4, "80px"], "nouvelle barre ajoutée");
+});
+
 test("les bulles d'aide suivent la langue de Discord", () => {
   let changed = (): void => {};
   let options: unknown;

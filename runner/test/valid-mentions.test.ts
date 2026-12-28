@@ -20,11 +20,10 @@ function start(t: TestContext, answer: (id: string) => unknown) {
   let changed = (): void => {};
   let seen = (_: { target: Mention; isIntersecting: boolean }[]): void => {};
   const observed: Mention[] = [];
-  const oxalis = { loadUser: async (id: string) => { asked.push(id); const result = answer(id); if (result) throw result; } };
-  Function("oxalis", "document", "MutationObserver", "IntersectionObserver", script)(
+  const oxalis = { onPageChange: (listener: () => void) => { changed = listener; }, loadUser: async (id: string) => { asked.push(id); const result = answer(id); if (result) throw result; } };
+  Function("oxalis", "document", "IntersectionObserver", script)(
     oxalis,
     { documentElement: {}, getElementsByClassName: () => page },
-    class { constructor(callback: () => void) { changed = callback; } observe(): void {} },
     class { constructor(callback: typeof seen) { seen = callback; } observe(target: Mention): void { observed.push(target); } },
   );
   return {

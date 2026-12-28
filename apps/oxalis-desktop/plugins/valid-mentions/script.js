@@ -57,5 +57,5 @@ function scan() {
   }
 }
 
-new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });
+oxalis.onPageChange(scan);
 scan();

@@ -2,6 +2,23 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Le projet suit [SemVer](https://semver.org/lang/fr/).
 
+## [0.1.1] — fluidité, jeux et plugins
+
+### Performances
+
+- Défilement plus fluide et moins gourmand : la liste des membres, les messages privés et la colonne « En ligne » sont dessinés à part. Mesuré avec beaucoup de serveurs sur un écran 144 Hz : de 100 à 144 images par seconde, avec 10 à 40 % de processeur en moins pour la page pendant le défilement.
+- Un seul suivi des changements de la page pour la barre, les réglages et les plugins, au lieu d'un chacun. La page entière n'est plus parcourue à chaque image : seuls les éléments ajoutés le sont.
+- Redimensionnement de la fenêtre plus fluide : Windows ne prépare plus à chaque taille une surface qu'Oxalis n'utilisait pas. Mesuré avec beaucoup de serveurs sur un écran 144 Hz : environ 88 tailles par seconde au lieu de 66. La fenêtre apparaît maintenant quand la page est prête à dessiner, au plus tard après 1,5 s.
+
+### Ajouté
+
+- Le jeu lancé sur le PC s'affiche sur le profil, à partir de la liste publique de Discord. Minecraft Java est reconnu avec les lanceurs et les chargeurs de mods courants. La détection suit le réglage de Discord « Partager mon activité » (Confidentialité des activités) et s'arrête s'il est désactivé.
+- Plugins personnels : `oxalis.store`, `oxalis.dispatch` et `oxalis.onAction` pour lire les données de Discord et agir dessus, `oxalis.whenReady` pour attendre la connexion, `oxalis.addServerButton` pour ajouter un bouton à la liste des serveurs, et `oxalis.onPageChange`, appelée au plus une fois par image quand la page change. `PLUGINS.md` décrit chaque fonction avec un exemple.
+
+### Corrigé
+
+- Images parfois très longues à charger après un moment sans activité : une connexion HTTP/3 pouvait rester bloquée 15 secondes. Oxalis utilise maintenant HTTP/2.
+
 ## [0.1.0] — première version publique
 
 ### Ajouté — installeur

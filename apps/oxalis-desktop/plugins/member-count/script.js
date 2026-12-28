@@ -40,8 +40,8 @@ function plan() {
   requestAnimationFrame(update);
 }
 
-const observer = new MutationObserver(() => {
-  if (blocks.length === 0) return;
+const stop = oxalis.onPageChange((has) => {
+  if (!has(".oxalis-member-count")) return;
   try {
     if (!listening) {
       oxalis.onMemberCounts(plan);
@@ -49,8 +49,7 @@ const observer = new MutationObserver(() => {
     }
     for (const block of blocks) if (!block.dataset.state) fill(block);
   } catch (error) {
-    observer.disconnect();
+    stop();
     oxalis.problem("arrêté, Discord a changé", error);
   }
 });
-observer.observe(document.documentElement, { childList: true, subtree: true });

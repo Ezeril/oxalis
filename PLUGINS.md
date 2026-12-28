@@ -20,7 +20,54 @@ find = "texte présent dans un seul module"
 replacements = [{ pattern = "ancien", replace = "nouveau" }]
 ```
 
-Un script dispose de `oxalis.loadUser(id)`, qui demande à Discord le profil public d'un compte, de `oxalis.memberCounts(serveur)`, qui rend `{ total, online, voice }`, de `oxalis.memberCountLabel(sorte, nombre)`, qui rend `{ number, label }` dans la langue de Discord (`sorte` vaut `online`, `total` ou `voice`), et de `oxalis.onMemberCounts(fonction)`, appelée quand un de ces nombres a pu changer. `oxalis.problem(message, erreur)` note un problème dans le journal d'Oxalis ; n'y mets rien de privé.
+## Ce que `script.js` peut utiliser
+
+| Fonction | Rôle |
+|---|---|
+| `oxalis.whenReady(fonction)` | Appelle ta fonction une fois Discord connecté. Mets-y tout ce qui lit ses données |
+| `oxalis.store(nom)` | Données internes de Discord : `"GuildStore"`, `"ReadStateStore"`, `"SelectedChannelStore"`… |
+| `oxalis.dispatch(action)` | Envoie une action à Discord, comme s'il l'avait faite lui-même. À attendre avec `await` |
+| `oxalis.onAction(type, fonction)` | Appelle ta fonction à chaque action de ce type (`"MESSAGE_CREATE"`…). Rend une fonction pour arrêter |
+| `oxalis.addServerButton({ label, icon, onClick })` | Ajoute un bouton rond en haut de la liste des serveurs. Rend une fonction pour le retirer |
+| `oxalis.onPageChange(fonction)` | Appelle ta fonction au plus une fois par image quand la page change, avec `has(sélecteur)`, qui dit si un élément correspondant vient d'être ajouté. Rend une fonction pour arrêter. Préfère-la à ton propre `MutationObserver` |
+| `oxalis.loadUser(id)` | Demande à Discord le profil public d'un compte |
+| `oxalis.memberCounts(serveur)` | Rend `{ total, online, voice }` |
+| `oxalis.onMemberCounts(fonction)` | Appelle ta fonction quand un de ces nombres a pu changer |
+| `oxalis.memberCountLabel(sorte, nombre)` | Rend `{ number, label }` dans la langue de Discord ; `sorte` vaut `online`, `total` ou `voice` |
+| `oxalis.problem(message, erreur)` | Note un problème dans le journal d'Oxalis ; n'y mets rien de privé |
+
+### Exemple : un bouton qui agit sur Discord
+
+```js
+oxalis.whenReady(() => {
+  const servers = oxalis.store("GuildStore");
+  oxalis.addServerButton({
+    label: "Compter mes serveurs",
+    icon: "M4 4h16v4H4zM4 10h16v4H4zM4 16h16v4H4z",
+    onClick: () => console.log(Object.keys(servers.getGuilds()).length),
+  });
+});
+```
+
+`icon` est le contenu de l'attribut `d` d'un tracé SVG de 24 × 24. Le bouton est désactivé pendant que `onClick` travaille, si elle rend une promesse.
+
+### Pour marquer des salons comme lus
+
+`GuildStore.getGuilds()` donne les serveurs, `GuildChannelStore.getSelectableChannelIds(serveur)` leurs salons, `ReadStateStore.hasUnread(salon)` dit s'il reste du nouveau et `ReadStateStore.lastMessageId(salon)` donne le dernier message. L'action attendue par Discord :
+
+```js
+await oxalis.dispatch({
+  type: "BULK_ACK",
+  context: "APP",
+  channels: [{ channelId, messageId, readStateType: 0 }],
+});
+```
+
+Envoie tous les salons en une seule action : Discord les regroupe lui-même par 100. Marquer comme lu ne s'annule pas.
+
+Ces noms viennent de Discord et peuvent changer sans prévenir. Pour les découvrir, regarde ce que rend `oxalis.store(...)` dans un `console.log`.
+
+## Essayer ton plugin
 
 Clique sur « Redémarrer », puis active le plugin sur sa carte. En cas d'erreur, la carte indique la ligne à corriger. Si un plugin empêche Discord de s'afficher, mets `safe_mode = true` sous `[general]` dans `%APPDATA%\org.oxalis.desktop\oxalis.toml`.
 

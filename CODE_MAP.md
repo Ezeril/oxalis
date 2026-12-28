@@ -44,10 +44,11 @@ Ce fichier indique où se trouve chaque élément. À mettre à jour dès qu'un 
 | `src/main.rs` | Démarrage Tauri, commandes (`get_config`, `get_plugins`, `open_plugins_folder`, `restart_app`, `save_config`), création de la fenêtre principale, navigation limitée aux domaines officiels, fenêtre unique et arrêt propre sur `RunEvent::Exit` |
 | `src/boot.rs` | `client_url` (liste des adresses autorisées), `init_script` (exécutant et données de démarrage), tests |
 | `src/downloads.rs` | Téléchargements sans panneau natif : nom libre, message envoyé à la page, tests |
+| `src/games.rs` | Détection du jeu en cours : liste publique de Discord (`load_index`), recherche (`Index::find`), commande `current_game`, tests |
 | `src/links.rs` | `open_external` : liens externes HTTPS ouverts dans le navigateur par défaut, tests |
 | `src/updates.rs` | Mise à jour signée : `check_update`, `install_update`, progression, tests |
 | `src/journal.rs` | Journal local des problèmes : `log_warning!`, `log_error!`, `clean` (données privées), `watch_panics`, commandes `log_problem`, `take_problem`, `get_report`, tests |
-| `src/background.rs` | Consommation : arguments du moteur web, page masquée quand la fenêtre est réduite, test |
+| `src/background.rs` | Consommation : arguments du moteur web, page masquée quand la fenêtre est réduite, fenêtre affichée quand la page est prête, test |
 | `src/badge.rs` | Pastille des mentions : `parse_title`, proportions officielles (constantes, `Placement`), `render_mentions`, `render_unread`, chiffres de secours (`glyph`, `vector_layout`), `Taskbar` (titre de la page, retour au premier plan, changement d'échelle), clignotement (`mention_arrived`), tests |
 | `src/plugins.rs` | `register_builtin` : plugin système `oxalis-info` et plugins `double-click`, `valid-mentions` et `member-count`, `creators` : créateurs d'Oxalis, tests |
 | `src/user_plugins.rs` | Plugins personnels : `register_folder` (lecture du dossier), `open_folder` (création et ouverture), tests |
@@ -56,7 +57,7 @@ Ce fichier indique où se trouve chaque élément. À mettre à jour dès qu'un 
 | `build.rs` | Vérifie que l'exécutant est compilé, puis lance `tauri_build` |
 | `tauri.conf.json` | Identité, CSP de l'interface locale, installateur NSIS sans droits administrateur |
 | `capabilities/local-ui.json` | Droits IPC d'une interface locale ; aucune fenêtre ne l'utilise actuellement |
-| `capabilities/discord-window.json` | Droits de la page du client web : quatre commandes de fenêtre (D8), configuration et liste des plugins (D13), ouverture de leur dossier (D15), redémarrage (D16), mise à jour (D17), journal et rapport (D21) |
+| `capabilities/discord-window.json` | Droits de la page du client web : quatre commandes de fenêtre (D8), configuration et liste des plugins (D13), ouverture de leur dossier (D15), redémarrage (D16), mise à jour (D17), journal et rapport (D21), jeu en cours (D24) |
 | `installer/` | Images de l'installeur et description affichée au début, en 22 langues |
 | `icons/` | Icônes générées depuis `assets/oxalis-icon-source.png` |
 
@@ -69,12 +70,17 @@ Ce fichier indique où se trouve chaque élément. À mettre à jour dès qu'un 
 | `src/log.ts` | Messages de console et du journal (`warn`, `fail`), appel des commandes d'Oxalis (`invokeOxalis`) |
 | `src/notices.ts` | Messages flottants empilés en bas à droite (`setNotice`) |
 | `src/report.ts` | Rapport de problème : proposition, fenêtre, copie, ticket GitHub, exceptions non rattrapées (`startReports`, `openReport`) |
+| `src/page.ts` | Suivi des changements de la page, partagé par la barre, les réglages et les plugins (`onPageChange`) ; `test/page.test.ts` |
+| `src/layers.ts` | Isolation des listes chargées en avatars pour un défilement plus fluide (`installLayers`) ; `test/layers.test.ts` |
 | `src/window-controls.ts` | Appels des quatre commandes de fenêtre autorisées |
 | `src/titlebar.ts` | Boutons de fenêtre (Shadow DOM) placés dans la barre du client : `syncLayout` réserve leur place, `dragOnMove` déplace la fenêtre |
 | `src/screenshare.ts` | Fenêtre de choix avant le partage d'écran et remplacement de `getDisplayMedia` |
 | `src/screenshare-options.ts` | Logique pure : `parseChoice`, `buildConstraints` |
 | `src/webpack-interceptor.ts` | Interception des modules de Discord (groupes et table principale) et transformation des factories avant exécution, retour à l'original en cas d'échec |
 | `src/settings.ts` | Catégorie Oxalis dans les réglages Discord et ses pages (`PAGES`), rubriques et options (`SECTIONS`), cartes des plugins (`pluginCard`), créateurs (`CREATORS`), enregistrement immédiat, raccourci `Ctrl+,` |
+| `src/games.ts` | Jeu en cours affiché sur le profil (`startGames`), selon le réglage de Discord ; `test/games.test.ts` |
+| `src/stores.ts` | Données et actions internes de Discord pour les plugins (`store`, `dispatch`, `onAction`, `whenReady`) ; `test/stores.test.ts` |
+| `src/server-buttons.ts` | Boutons des plugins dans la liste des serveurs (`addServerButton`) ; `test/server-buttons.test.ts` |
 | `src/plugin-assets.ts` | Styles et scripts des plugins actifs (`startPluginAssets`) |
 | `src/members.ts` | Nombres de membres lus dans la mémoire du client (`memberCounts`, `onMemberCounts`) ; `test/members.test.ts` |
 | `src/users.ts` | Profils publics et photos actuelles, demandés à la fonction interne du client (`loadUser`, `currentPhoto`) |

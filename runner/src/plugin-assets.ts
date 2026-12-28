@@ -4,7 +4,10 @@
 import { memberCountLabel } from "./i18n.ts";
 import { TAG } from "./log.ts";
 import { memberCounts, onMemberCounts } from "./members.ts";
+import { onPageChange } from "./page.ts";
 import { reportPlugin } from "./report.ts";
+import { addServerButton, type ServerButton } from "./server-buttons.ts";
+import { dispatch, onAction, store, whenReady } from "./stores.ts";
 import { loadUser } from "./users.ts";
 
 export interface PluginAssets {
@@ -13,7 +16,7 @@ export interface PluginAssets {
   script: string | null;
 }
 
-const API = { loadUser, memberCounts, memberCountLabel, onMemberCounts };
+const API = { dispatch, loadUser, memberCounts, memberCountLabel, onAction, onMemberCounts, onPageChange, store };
 
 function addStyle(id: string, css: string): void {
   const style = document.createElement("style");
@@ -24,7 +27,17 @@ function addStyle(id: string, css: string): void {
 
 function runScript(id: string, code: string): void {
   const problem = (message: string, error?: unknown): void => reportPlugin(id, `plugin « ${id} » : ${message}`, error);
-  Function("oxalis", `${code}\n//# sourceURL=oxalis-plugins/${id}/script.js`)(Object.freeze({ ...API, problem }));
+  const guarded = {
+    addServerButton: (button: ServerButton) => addServerButton(button, (error) => problem("erreur dans un bouton", error)),
+    whenReady: (ready: () => unknown) => whenReady(async () => {
+      try {
+        await ready();
+      } catch (error) {
+        problem("erreur au démarrage", error);
+      }
+    }),
+  };
+  Function("oxalis", `${code}\n//# sourceURL=oxalis-plugins/${id}/script.js`)(Object.freeze({ ...API, ...guarded, problem }));
 }
 
 export function startPluginAssets(plugins: readonly PluginAssets[]): void {
