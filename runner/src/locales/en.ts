@@ -58,6 +58,7 @@ export default (): Strings => ({
   double_click: ["Double-click to reply", "Double-click a message to reply to it, or your own to edit it. Hold Shift to reply without a mention."],
   valid_mentions: ["Fix unknown mentions", "Shows the real name instead of @unknown-user when someone is mentioned."],
   member_count: ["Show member count", "Shows how many people are online, in the server and in voice, above the member list."],
+  read_all: ["Mark all servers as read", "Adds a button at the top of the server list. One click marks all their channels as read, which cannot be undone. Direct messages do not change."],
   membersOnline: "{count} online",
   membersTotal: { one: "{count} member", other: "{count} members" },
   membersVoice: "{count} in voice",

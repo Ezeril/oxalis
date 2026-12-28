@@ -58,6 +58,7 @@ export default (): Strings => ({
   double_click: ["Répondre d’un double-clic", "Double-clique sur un message pour y répondre, ou sur le tien pour le modifier. Avec Maj, tu réponds sans mentionner."],
   valid_mentions: ["Réparer les mentions inconnues", "Affiche le vrai nom à la place de @utilisateur-inconnu quand quelqu’un est mentionné."],
   member_count: ["Afficher le nombre de membres", "Affiche combien de personnes sont en ligne, sur le serveur et en vocal, au-dessus de la liste des membres."],
+  read_all: ["Marquer tous les serveurs comme lus", "Ajoute un bouton en haut de la liste des serveurs. Un clic marque tous leurs salons comme lus, et cela ne s’annule pas. Les messages privés ne changent pas."],
   membersOnline: "{count} en ligne",
   membersTotal: { one: "{count} membre", other: "{count} membres" },
   membersVoice: "{count} en vocal",

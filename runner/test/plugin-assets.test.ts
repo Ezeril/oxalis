@@ -38,9 +38,9 @@ test("un script en erreur ou mal écrit n'arrête pas les autres plugins", (t) =
   startPluginAssets([
     { id: "syntaxe", style: null, script: "}{" },
     { id: "erreur", style: null, script: "throw new Error('x')" },
-    { id: "bon", style: null, script: "const prive = 1; ran.push('bon', typeof oxalis.loadUser)" },
+    { id: "bon", style: null, script: "const prive = 1; ran.push('bon', typeof oxalis.loadUser, oxalis.title())" },
   ]);
-  assert.deepEqual(page.ran, ["bon", "function"]);
+  assert.deepEqual(page.ran, ["bon", "function", "bon"]);
   assert.equal(page.warnings().length, 2);
   assert.equal("prive" in globalThis, false);
 });

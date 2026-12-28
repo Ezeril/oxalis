@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-shared-activities"
+description = "Enables the shared_activities command without any pre-configured scope."
+commands.allow = ["shared_activities"]
+
+[[permission]]
+identifier = "deny-shared-activities"
+description = "Denies the shared_activities command without any pre-configured scope."
+commands.deny = ["shared_activities"]

@@ -20,7 +20,7 @@
 - **All 31 Discord languages**: Oxalis follows the one you chose.
 - **One-click updates**, with nothing to uninstall.
 
-Three plugins are included and off by default: double-click to reply, show member count and fix unknown mentions. You can also write your own: see [`PLUGINS.md`](PLUGINS.md) (in French).
+Four plugins are included and off by default: double-click to reply, show member count, fix unknown mentions and mark all servers as read. You can also write your own: see [`PLUGINS.md`](PLUGINS.md) (in French).
 
 ## Install
 

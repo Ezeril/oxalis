@@ -22,7 +22,7 @@
 
 ## Plugins
 
-Trois plugins sont fournis, désactivés au départ : répondre d'un double-clic, afficher le nombre de membres et réparer les mentions inconnues. Tu peux aussi [écrire les tiens](PLUGINS.md).
+Quatre plugins sont fournis, désactivés au départ : répondre d'un double-clic, afficher le nombre de membres, réparer les mentions inconnues et marquer tous les serveurs comme lus. Tu peux aussi [écrire les tiens](PLUGINS.md).
 
 | Plugins | Paramètres |
 |---|---|

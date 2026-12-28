@@ -2,6 +2,24 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Le projet suit [SemVer](https://semver.org/lang/fr/).
 
+## [0.1.2] — corrections
+
+### Performances
+
+- Serveurs : la page est bien plus fluide, car le panneau des salons est maintenant dessiné à part, comme l'étaient déjà les messages privés. Mesuré avec 84 serveurs sur un écran 144 Hz : de 70–80 à environ 140 images par seconde quand la souris bouge, et de 50–60 à 120–138 en faisant défiler les salons. Le processeur travaille autant pendant ces mouvements, mais pour deux fois plus d'images en défilement.
+
+### Ajouté
+
+- Les applications qui partagent leur activité avec Discord (musique, émulateurs, jeux, éditeurs…) s'affichent sur le profil avec leurs textes, images, durée et boutons. Rien à régler : elles trouvent Oxalis comme elles trouvent Discord. Si une application et un jeu détecté désignent le même programme, une seule activité est affichée.
+- `read-all` : un bouton en haut de la liste des serveurs marque comme lus tous leurs salons, vocaux et fils suivis. Les messages privés ne changent pas. Désactivé par défaut. Créateur : DJEDJE.
+- Les jeux d'une bibliothèque Steam sont reconnus grâce à leur numéro, même si leur programme n'est pas dans la liste de Discord.
+
+### Corrigé
+
+- Un service de Windows ou un logiciel courant pouvait être pris pour un jeu du même nom de fichier, avec une durée de plus de 50 ans. Un nom court ou vague doit maintenant être confirmé par le dossier ou la description du programme ; les programmes de Windows et ceux que Discord exclut sont ignorés. Une heure de départ inconnue n'est plus jamais affichée.
+- Ligne transparente en bas de la fenêtre agrandie, quand la barre des tâches se masque automatiquement. Elle venait d'un réglage de la 0.1.1 pour le redimensionnement, retiré : la fenêtre se comporte de nouveau comme en 0.1.0.
+- Un jeu resté en arrière-plan sans fenêtre n'est plus affiché sur le profil. Le temps de jeu compte depuis l'ouverture de sa fenêtre.
+
 ## [0.1.1] — fluidité, jeux et plugins
 
 ### Performances
@@ -12,7 +30,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Le 
 
 ### Ajouté
 
-- Le jeu lancé sur le PC s'affiche sur le profil, à partir de la liste publique de Discord. Minecraft Java est reconnu avec les lanceurs et les chargeurs de mods courants. La détection suit le réglage de Discord « Partager mon activité » (Confidentialité des activités) et s'arrête s'il est désactivé.
+- Le jeu lancé sur le PC s'affiche sur le profil, à partir de la liste publique de Discord. Les jeux Java sont reconnus avec les lanceurs et les chargeurs de mods courants. La détection suit le réglage de Discord « Partager mon activité » (Confidentialité des activités) et s'arrête s'il est désactivé.
 - Plugins personnels : `oxalis.store`, `oxalis.dispatch` et `oxalis.onAction` pour lire les données de Discord et agir dessus, `oxalis.whenReady` pour attendre la connexion, `oxalis.addServerButton` pour ajouter un bouton à la liste des serveurs, et `oxalis.onPageChange`, appelée au plus une fois par image quand la page change. `PLUGINS.md` décrit chaque fonction avec un exemple.
 
 ### Corrigé

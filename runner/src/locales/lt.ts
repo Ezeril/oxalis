@@ -58,6 +58,7 @@ export default (): Strings => ({
   double_click: ["Atsakyti dukart spustelėjus", "Dukart spustelėk žinutę, kad į ją atsakytum, arba savąją, kad ją redaguotum. Laikydamas „Shift“ atsakysi be paminėjimo."],
   valid_mentions: ["Pataisyti nežinomus paminėjimus", "Kai kas nors paminimas, rodo tikrą vardą vietoj @nežinomas-naudotojas."],
   member_count: ["Rodyti narių skaičių", "Virš narių sąrašo rodo, kiek žmonių yra prisijungę, serveryje ir balso kanaluose."],
+  read_all: ["Pažymėti visus serverius kaip skaitytus", "Prideda mygtuką serverių sąrašo viršuje. Vienu spustelėjimu visi jų kanalai pažymimi kaip skaityti, ir to atšaukti negalima. Asmeninės žinutės nesikeičia."],
   membersOnline: "Prisijungę: {count}",
   membersTotal: { one: "{count} narys", few: "{count} nariai", many: "{count} nario", other: "{count} narių" },
   membersVoice: "Balso kanaluose: {count}",

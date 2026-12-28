@@ -64,7 +64,8 @@ test("chaque option de la configuration Rust est proposée dans la page Oxalis",
 
 test("les créateurs sont les mêmes dans la page et côté Rust", () => {
   const source = readFileSync(new URL("../../apps/oxalis-desktop/src/plugins.rs", import.meta.url), "utf8");
-  const creators = Array.from(source.matchAll(/Author::new\("(\w+)"\)\.discord\("(\d+)"\)/g), ([, name, discord]) => ({ name, discord }));
+  const list = source.slice(source.indexOf("fn creators()"), source.indexOf("struct "));
+  const creators = Array.from(list.matchAll(/Author::new\("(\w+)"\)\.discord\("(\d+)"\)/g), ([, name, discord]) => ({ name, discord }));
   assert.deepEqual(creators, CREATORS);
 });
 

@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "discord-window-controls",
-  "description": "Exceptions D8, D13, D15, D16, D17, D21 et D24 : la page du client web peut déplacer, réduire, agrandir/restaurer et fermer SA fenêtre, lire ou enregistrer la configuration d'Oxalis, lire la liste des plugins, ouvrir leur dossier dans l'Explorateur, redémarrer Oxalis, chercher et installer sa mise à jour signée (sans choisir l'adresse), noter un problème dans le journal local, lire le rapport et connaître le jeu en cours. Aucun autre accès IPC.",
+  "description": "Exceptions D8, D13, D15, D16, D17, D21, D24 et D28 : la page du client web peut déplacer, réduire, agrandir/restaurer et fermer SA fenêtre, lire ou enregistrer la configuration d'Oxalis, lire la liste des plugins, ouvrir leur dossier dans l'Explorateur, redémarrer Oxalis, chercher et installer sa mise à jour signée (sans choisir l'adresse), noter un problème dans le journal local, lire le rapport, connaître le jeu en cours et l'activité que les applications partagent. Aucun autre accès IPC.",
   "windows": ["main"],
   "remote": {
     "urls": [
@@ -25,6 +25,7 @@
     "allow-open-plugins-folder",
     "allow-restart-app",
     "allow-save-config",
+    "allow-shared-activities",
     "allow-take-problem"
   ]
 }

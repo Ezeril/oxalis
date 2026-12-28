@@ -58,6 +58,7 @@ export default (): Strings => ({
   double_click: ["Nhấn đúp để trả lời", "Nhấn đúp vào tin nhắn để trả lời, hoặc vào tin nhắn của bạn để chỉnh sửa. Giữ Shift để trả lời mà không đề cập."],
   valid_mentions: ["Sửa lượt đề cập không xác định", "Hiển thị tên thật thay cho @người-dùng-không-xác-định khi có người được đề cập."],
   member_count: ["Hiển thị số thành viên", "Hiển thị số người đang trực tuyến, trong máy chủ và trong kênh thoại, phía trên danh sách thành viên."],
+  read_all: ["Đánh dấu tất cả máy chủ là đã đọc", "Thêm một nút ở đầu danh sách máy chủ. Một cú nhấp sẽ đánh dấu mọi kênh của chúng là đã đọc và không thể hoàn tác. Tin nhắn trực tiếp không thay đổi."],
   membersOnline: "{count} người trực tuyến",
   membersTotal: { other: "{count} thành viên" },
   membersVoice: "{count} người trong kênh thoại",

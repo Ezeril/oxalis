@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 
 import { startGames, type Game } from "../src/games.ts";
 
-const MINECRAFT: Game = { id: "1402418491272986635", name: "Minecraft", started: 1_700_000_000_000 };
+const GAME: Game = { id: "123456789012345678", name: "Jeu", started: 1_700_000_000_000, pid: 42 };
 
 function setGlobal(name: string, value: unknown): void {
   Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
@@ -41,7 +41,12 @@ test("affiche le jeu en cours, une fois, et le retire à la fin", async (t) => {
   chunks.push = (chunk: unknown) => { (chunk as ((load: unknown) => void)[])[2]!(load); return 0; };
   setGlobal("window", {
     webpackChunkdiscord_app: chunks,
-    __TAURI_INTERNALS__: { invoke: async (command: string) => { assert.equal(command, "current_game"); asked++; return game; } },
+    __TAURI_INTERNALS__: { invoke: async (command: string) => {
+      if (command === "shared_activities") return new Promise(() => {});
+      assert.equal(command, "current_game");
+      asked++;
+      return game;
+    } },
   });
   let mutate = (): void => {};
   setGlobal("document", { querySelector: () => connected ? {} : null });
@@ -63,15 +68,15 @@ test("affiche le jeu en cours, une fois, et le retire à la fin", async (t) => {
   await settle();
   assert.deepEqual([asked, sent.length], [1, 0]);
 
-  game = MINECRAFT;
+  game = GAME;
   t.mock.timers.tick(15_000);
   await settle();
   t.mock.timers.tick(15_000);
   await settle();
   assert.deepEqual([asked, sent.length], [3, 1]);
-  assert.equal(sent[0]!.activity?.name, "Minecraft");
-  assert.equal(sent[0]!.activity?.application_id, MINECRAFT.id);
-  assert.equal(sent[0]!.activity?.timestamps.start, MINECRAFT.started);
+  assert.equal(sent[0]!.activity?.name, "Jeu");
+  assert.equal(sent[0]!.activity?.application_id, GAME.id);
+  assert.equal(sent[0]!.activity?.timestamps.start, GAME.started);
 
   handlers.get("START_SESSION")!();
   t.mock.timers.tick(0);
@@ -88,7 +93,7 @@ test("affiche le jeu en cours, une fois, et le retire à la fin", async (t) => {
 
   share(true);
   await settle();
-  assert.equal(sent[3]!.activity?.name, "Minecraft");
+  assert.equal(sent[3]!.activity?.name, "Jeu");
   game = null;
   t.mock.timers.tick(15_000);
   await settle();

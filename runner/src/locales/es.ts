@@ -58,6 +58,7 @@ export default (): Strings => ({
   double_click: ["Responder con doble clic", "Haz doble clic en un mensaje para responder, o en uno tuyo para editarlo. Con Mayús respondes sin mencionar."],
   valid_mentions: ["Reparar las menciones desconocidas", "Muestra el nombre real en lugar de @usuario-desconocido cuando se menciona a alguien."],
   member_count: ["Mostrar el número de miembros", "Muestra cuántas personas hay en línea, en el servidor y en voz, encima de la lista de miembros."],
+  read_all: ["Marcar todos los servidores como leídos", "Añade un botón en la parte superior de la lista de servidores. Un clic marca todos sus canales como leídos y no se puede deshacer. Los mensajes directos no cambian."],
   membersOnline: "{count} en línea",
   membersTotal: { one: "{count} miembro", other: "{count} miembros" },
   membersVoice: "{count} en voz",

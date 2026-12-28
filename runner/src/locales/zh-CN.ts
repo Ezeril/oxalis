@@ -58,6 +58,7 @@ export default (): Strings => ({
   double_click: ["双击回复", "双击消息即可回复，双击自己的消息即可编辑。按住 Shift 可在回复时不提及对方。"],
   valid_mentions: ["修复未知提及", "有人被提及时，显示真实名称，而不是 @未知用户。"],
   member_count: ["显示成员数量", "在成员列表上方显示在线人数、服务器总人数和语音中的人数。"],
+  read_all: ["将所有服务器标为已读", "在服务器列表顶部添加一个按钮。点击一次即可将所有频道标为已读，且无法撤销。私信不受影响。"],
   membersOnline: "{count} 人在线",
   membersTotal: { other: "{count} 位成员" },
   membersVoice: "{count} 人在语音中",

@@ -58,6 +58,7 @@ export default (): Strings => ({
   double_click: ["Svar med dobbeltklikk", "Dobbeltklikk på en melding for å svare, eller på din egen for å redigere den. Hold inne Skift for å svare uten å nevne noen."],
   valid_mentions: ["Reparer ukjente omtaler", "Viser det riktige navnet i stedet for @ukjent-bruker når noen blir nevnt."],
   member_count: ["Vis antall medlemmer", "Viser over medlemslisten hvor mange som er pålogget, på serveren og i talekanaler."],
+  read_all: ["Marker alle servere som lest", "Legger til en knapp øverst i serverlisten. Ett klikk markerer alle kanalene deres som lest, og det kan ikke angres. Direktemeldinger endres ikke."],
   membersOnline: "{count} pålogget",
   membersTotal: { one: "{count} medlem", other: "{count} medlemmer" },
   membersVoice: "{count} i talekanaler",

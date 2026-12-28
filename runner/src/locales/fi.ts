@@ -58,6 +58,7 @@ export default (): Strings => ({
   double_click: ["Vastaa kaksoisnapsauttamalla", "Kaksoisnapsauta viestiä vastataksesi siihen tai omaa viestiäsi muokataksesi sitä. Pidä vaihtonäppäintä painettuna, niin vastaat ilman mainintaa."],
   valid_mentions: ["Korjaa tuntemattomat maininnat", "Näyttää oikean nimen tekstin @tuntematon-käyttäjä sijaan, kun joku mainitaan."],
   member_count: ["Näytä jäsenmäärä", "Näyttää jäsenluettelon yläpuolella, kuinka moni on paikalla, palvelimella ja puhekanavilla."],
+  read_all: ["Merkitse kaikki palvelimet luetuiksi", "Lisää painikkeen palvelinluettelon yläosaan. Yksi napsautus merkitsee kaikki niiden kanavat luetuiksi, eikä sitä voi perua. Yksityisviestit eivät muutu."],
   membersOnline: "{count} paikalla",
   membersTotal: { one: "{count} jäsen", other: "{count} jäsentä" },
   membersVoice: "{count} puhekanavilla",

@@ -1,34 +1,13 @@
 // Copyright (c) 2026 Ezeril et Nexon
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-use std::{
-    sync::atomic::{AtomicBool, Ordering},
-    thread,
-    time::Duration,
-};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use tauri::{Webview, WebviewWindow, WindowEvent};
 
 use crate::journal::log_warning;
 
 pub const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,IntensiveWakeUpThrottling --disable-quic --autoplay-policy=no-user-gesture-required";
-
-const REVEAL_AFTER: Duration = Duration::from_millis(1500);
-
-pub fn reveal(window: &WebviewWindow) {
-    if !window.is_visible().unwrap_or(false)
-        && let Err(error) = window.show()
-    {
-        log_warning!("fenêtre impossible à afficher : {error}");
-    }
-}
-
-pub fn reveal_later(window: WebviewWindow) {
-    thread::spawn(move || {
-        thread::sleep(REVEAL_AFTER);
-        reveal(&window);
-    });
-}
 
 pub fn follow_window(window: &WebviewWindow) {
     let handle = window.clone();

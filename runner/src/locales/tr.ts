@@ -58,6 +58,7 @@ export default (): Strings => ({
   double_click: ["Çift tıklayarak yanıtla", "Yanıtlamak için bir mesaja, düzenlemek için kendi mesajına çift tıkla. Shift ile birinden bahsetmeden yanıtlarsın."],
   valid_mentions: ["Bilinmeyen bahsetmeleri düzelt", "Birinden bahsedildiğinde @bilinmeyen-kullanıcı yerine gerçek adı gösterir."],
   member_count: ["Üye sayısını göster", "Üye listesinin üstünde kaç kişinin çevrim içi, sunucuda ve seste olduğunu gösterir."],
+  read_all: ["Tüm sunucuları okundu olarak işaretle", "Sunucu listesinin üstüne bir düğme ekler. Tek tıklama tüm kanallarını okundu olarak işaretler ve bu geri alınamaz. Direkt mesajlar değişmez."],
   membersOnline: "{count} çevrim içi",
   membersTotal: { one: "{count} üye", other: "{count} üye" },
   membersVoice: "{count} seste",

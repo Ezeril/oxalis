@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Ezeril et Nexon
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-import { memberCountLabel } from "./i18n.ts";
+import { memberCountLabel, pluginTitle } from "./i18n.ts";
 import { TAG } from "./log.ts";
 import { memberCounts, onMemberCounts } from "./members.ts";
 import { onPageChange } from "./page.ts";
@@ -28,6 +28,7 @@ function addStyle(id: string, css: string): void {
 function runScript(id: string, code: string): void {
   const problem = (message: string, error?: unknown): void => reportPlugin(id, `plugin « ${id} » : ${message}`, error);
   const guarded = {
+    title: () => pluginTitle(id),
     addServerButton: (button: ServerButton) => addServerButton(button, (error) => problem("erreur dans un bouton", error)),
     whenReady: (ready: () => unknown) => whenReady(async () => {
       try {

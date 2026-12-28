@@ -58,6 +58,7 @@ export default (): Strings => ({
   double_click: ["Antwoorden met dubbelklik", "Dubbelklik op een bericht om te antwoorden, of op je eigen bericht om het te bewerken. Houd Shift ingedrukt om te antwoorden zonder vermelding."],
   valid_mentions: ["Onbekende vermeldingen herstellen", "Toont de echte naam in plaats van @onbekende-gebruiker als iemand wordt vermeld."],
   member_count: ["Aantal leden tonen", "Toont boven de ledenlijst hoeveel mensen er online, op de server en in spraak zijn."],
+  read_all: ["Alle servers als gelezen markeren", "Voegt een knop toe bovenaan de serverlijst. Eén klik markeert al hun kanalen als gelezen en dat kun je niet ongedaan maken. Privéberichten veranderen niet."],
   membersOnline: "{count} online",
   membersTotal: { one: "{count} lid", other: "{count} leden" },
   membersVoice: "{count} in spraak",

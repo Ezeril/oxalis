@@ -58,6 +58,7 @@ export default (): Strings => ({
   double_click: ["Odpovídat dvojklikem", "Dvojklikem na zprávu na ni odpovíš, dvojklikem na vlastní ji upravíš. S klávesou Shift odpovíš bez zmínky."],
   valid_mentions: ["Opravit neznámé zmínky", "Když je někdo zmíněn, zobrazí skutečné jméno místo @neznámý-uživatel."],
   member_count: ["Zobrazit počet členů", "Nad seznamem členů ukazuje, kolik lidí je online, na serveru a v hlasových kanálech."],
+  read_all: ["Označit všechny servery jako přečtené", "Přidá tlačítko nahoru do seznamu serverů. Jedno kliknutí označí všechny jejich kanály jako přečtené a nejde to vrátit. Soukromé zprávy se nezmění."],
   membersOnline: "{count} online",
   membersTotal: { one: "{count} člen", few: "{count} členové", many: "{count} člena", other: "{count} členů" },
   membersVoice: "{count} v hlasových kanálech",

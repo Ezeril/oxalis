@@ -90,6 +90,7 @@ export interface Strings {
   double_click: OptionText;
   valid_mentions: OptionText;
   member_count: OptionText;
+  read_all: OptionText;
   membersOnline: string;
   membersTotal: Plural;
   membersVoice: string;
@@ -142,10 +143,11 @@ export interface Strings {
   accessWarning: string;
 }
 
-export const PLUGIN_TEXTS: Readonly<Record<string, "double_click" | "valid_mentions" | "member_count">> = {
+export const PLUGIN_TEXTS: Readonly<Record<string, "double_click" | "valid_mentions" | "member_count" | "read_all">> = {
   "double-click": "double_click",
   "valid-mentions": "valid_mentions",
   "member-count": "member_count",
+  "read-all": "read_all",
 };
 
 export const LANGUAGES = {
@@ -167,6 +169,11 @@ export function currentStrings(): { language: Language; text: Strings } {
   const language = pickLanguage(document.documentElement.lang);
   if (current?.language !== language) current = { language, text: LANGUAGES[language]() };
   return current;
+}
+
+export function pluginTitle(id: string): string {
+  const key = Object.hasOwn(PLUGIN_TEXTS, id) ? PLUGIN_TEXTS[id] : undefined;
+  return key ? currentStrings().text[key][0] : id;
 }
 
 export function memberCountLabel(kind: "online" | "total" | "voice", count: number): { number: string; label: string } {

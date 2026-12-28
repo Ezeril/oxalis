@@ -58,6 +58,7 @@ export default (): Strings => ({
   double_click: ["Válasz dupla kattintással", "Kattints duplán egy üzenetre a válaszhoz, vagy a sajátodra a szerkesztéshez. A Shift nyomva tartásával említés nélkül válaszolsz."],
   valid_mentions: ["Ismeretlen említések javítása", "A valódi nevet mutatja az @ismeretlen-felhasználó helyett, ha valakit megemlítenek."],
   member_count: ["Taglétszám megjelenítése", "A taglista felett mutatja, hányan vannak online, a szerveren és a hangcsatornákon."],
+  read_all: ["Összes szerver megjelölése olvasottként", "Gombot ad a szerverlista tetejére. Egy kattintás az összes csatornájukat olvasottként jelöli meg, és ez nem vonható vissza. A közvetlen üzenetek nem változnak."],
   membersOnline: "{count} online",
   membersTotal: { one: "{count} tag", other: "{count} tag" },
   membersVoice: "{count} hangcsatornán",

@@ -58,6 +58,7 @@ export default (): Strings => ({
   double_click: ["Antworten per Doppelklick", "Doppelklicke auf eine Nachricht, um zu antworten, oder auf deine eigene, um sie zu bearbeiten. Mit Umschalt antwortest du ohne Erwähnung."],
   valid_mentions: ["Unbekannte Erwähnungen reparieren", "Zeigt den echten Namen statt eines unbekannten Benutzers, wenn jemand erwähnt wird."],
   member_count: ["Mitgliederzahl anzeigen", "Zeigt über der Mitgliederliste, wie viele Personen online, auf dem Server und im Sprachchat sind."],
+  read_all: ["Alle Server als gelesen markieren", "Fügt oben in der Serverliste eine Schaltfläche hinzu. Ein Klick markiert alle ihre Kanäle als gelesen, was sich nicht rückgängig machen lässt. Direktnachrichten ändern sich nicht."],
   membersOnline: "{count} online",
   membersTotal: { one: "{count} Mitglied", other: "{count} Mitglieder" },
   membersVoice: "{count} im Sprachchat",

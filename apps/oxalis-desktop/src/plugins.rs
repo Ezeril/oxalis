@@ -55,15 +55,19 @@ struct ScriptPlugin {
 }
 
 impl ScriptPlugin {
-    fn new(manifest: PluginManifest, patch: Patch, script: &'static str) -> Self {
+    fn new(manifest: PluginManifest, script: &'static str) -> Self {
         Self {
-            manifest: manifest
-                .permission(Permission::ClientPatches)
-                .permission(Permission::Scripts),
-            patches: vec![patch],
+            manifest: manifest.permission(Permission::Scripts),
+            patches: Vec::new(),
             script,
             style: None,
         }
+    }
+
+    fn with_patch(mut self, patch: Patch) -> Self {
+        self.manifest = self.manifest.permission(Permission::ClientPatches);
+        self.patches.push(patch);
+        self
     }
 
     fn with_style(mut self, style: &'static str) -> Self {
@@ -102,11 +106,13 @@ fn double_click() -> ScriptPlugin {
         .description("Double-clic sur un message : y répondre, ou modifier le sien.")
         .author(first)
         .author(second),
+        include_str!("../plugins/double-click/script.js"),
+    )
+    .with_patch(
         Patch::new(r#".key.toLowerCase()){case"backspace":"#).replace(
             r"if\(!([\w$]+\.current)\|\|([\w$]+)\.target!==([\w$]+)\.currentTarget\)return;",
             r"if(!$1&&$2.isTrusted||$2.target!==$3.currentTarget)return;",
         ),
-        include_str!("../plugins/double-click/script.js"),
     )
 }
 
@@ -120,6 +126,9 @@ fn valid_mentions() -> ScriptPlugin {
         )
         .description("Affiche le vrai nom à la place de @utilisateur-inconnu.")
         .author(ezeril),
+        include_str!("../plugins/valid-mentions/script.js"),
+    )
+    .with_patch(
         Patch::new(r#"showInaccessibleLinkModal)({kind:"user"})"#)
             .replace(
                 r"userId:([\w$]+),channelId:([\w$]+),parsedUserId:([\w$]+),([^\}]*)\}=([\w$]+),([\w$]+)=([\w$]+)\.useRef\(null\)",
@@ -129,7 +138,6 @@ fn valid_mentions() -> ScriptPlugin {
                 r"if\(null==([\w$]+)\)return(.{1,40})\{userId:([\w$]+),className:([\w$]+),",
                 r#"if(null==$1)return$2{userId:$3,className:$4+" oxalis-unknown oxalis-unknown-"+$3,"#,
             ),
-        include_str!("../plugins/valid-mentions/script.js"),
     )
 }
 
@@ -143,13 +151,28 @@ fn member_count() -> ScriptPlugin {
         )
         .description("Personnes en ligne, sur le serveur et en vocal, au-dessus de la liste.")
         .author(nexon),
+        include_str!("../plugins/member-count/script.js"),
+    )
+    .with_patch(
         Patch::new("memberStoreProps:{groups:").replace(
             r"children:\[(\(0,[\w$]+\.jsx\))(\([\w$]+,\{guildId:([\w$]+)\.guild_id\}\),)",
             r#"children:[$1("div",{className:"oxalis-member-count","data-guild":$3.guild_id},$3.guild_id),$1$2"#,
         ),
-        include_str!("../plugins/member-count/script.js"),
     )
     .with_style(include_str!("../plugins/member-count/style.css"))
+}
+
+fn read_all() -> ScriptPlugin {
+    ScriptPlugin::new(
+        PluginManifest::new(
+            "read-all",
+            "Marquer tous les serveurs comme lus",
+            Version::new(0, 1, 0),
+        )
+        .description("Un bouton en haut de la liste des serveurs marque tout comme lu.")
+        .author(Author::new("DJEDJE").discord("1302072936458485843")),
+        include_str!("../plugins/read-all/script.js"),
+    )
 }
 
 pub fn register_builtin(manager: &mut PluginManager) -> Result<(), CoreError> {
@@ -157,6 +180,7 @@ pub fn register_builtin(manager: &mut PluginManager) -> Result<(), CoreError> {
     manager.register(Box::new(double_click()))?;
     manager.register(Box::new(valid_mentions()))?;
     manager.register(Box::new(member_count()))?;
+    manager.register(Box::new(read_all()))?;
     Ok(())
 }
 
@@ -230,5 +254,14 @@ mod tests {
         let [ezeril, nexon] = creators();
         assert_eq!(valid_mentions().manifest.authors, [ezeril]);
         assert_eq!(member_count().manifest.authors, [nexon]);
+        assert_eq!(read_all().manifest.authors[0].name, "DJEDJE");
+    }
+
+    #[test]
+    fn read_all_runs_a_script_without_touching_the_client_code() {
+        let mut config = Config::default();
+        config.set_plugin_enabled("read-all", true);
+        assert!(patches(&config).is_empty());
+        assert_eq!(read_all().manifest.permissions, [Permission::Scripts]);
     }
 }

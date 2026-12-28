@@ -24,6 +24,7 @@ fn main() {
             "open_plugins_folder",
             "restart_app",
             "save_config",
+            "shared_activities",
             "take_problem",
         ]),
     ))

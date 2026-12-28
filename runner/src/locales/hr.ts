@@ -58,6 +58,7 @@ export default (): Strings => ({
   double_click: ["Odgovori dvostrukim klikom", "Dvaput klikni poruku za odgovor ili svoju za uređivanje. Uz tipku Shift odgovaraš bez spominjanja."],
   valid_mentions: ["Popravi nepoznata spominjanja", "Prikazuje pravo ime umjesto @nepoznati-korisnik kad je netko spomenut."],
   member_count: ["Prikaži broj članova", "Iznad popisa članova prikazuje koliko je ljudi na mreži, na serveru i u glasovnim kanalima."],
+  read_all: ["Označi sve servere kao pročitane", "Dodaje gumb na vrh popisa servera. Jedan klik označava sve njihove kanale kao pročitane i to se ne može poništiti. Privatne poruke se ne mijenjaju."],
   membersOnline: "{count} na mreži",
   membersTotal: { one: "{count} član", few: "{count} člana", other: "{count} članova" },
   membersVoice: "{count} u glasovnim kanalima",

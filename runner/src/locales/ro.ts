@@ -58,6 +58,7 @@ export default (): Strings => ({
   double_click: ["Răspunde cu dublu clic", "Dă dublu clic pe un mesaj ca să răspunzi sau pe al tău ca să îl editezi. Cu Shift, răspunzi fără menționare."],
   valid_mentions: ["Repară menționările necunoscute", "Arată numele real în loc de @utilizator-necunoscut când cineva este menționat."],
   member_count: ["Afișează numărul de membri", "Arată câte persoane sunt online, pe server și pe canalele vocale, deasupra listei de membri."],
+  read_all: ["Marchează toate serverele ca citite", "Adaugă un buton în partea de sus a listei de servere. Un clic marchează toate canalele lor ca citite, iar acest lucru nu poate fi anulat. Mesajele directe nu se schimbă."],
   membersOnline: "{count} online",
   membersTotal: { one: "{count} membru", few: "{count} membri", other: "{count} de membri" },
   membersVoice: "{count} pe canale vocale",

@@ -15,7 +15,7 @@ default-members = [
 ]
 
 [workspace.package]
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 rust-version = "1.92"
 license = "PolyForm-Noncommercial-1.0.0"
@@ -35,7 +35,9 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sysinfo = { version = "0.38", default-features = false, features = ["system"] }
 thiserror = "2"
+tokio = { version = "1", default-features = false, features = ["io-util", "net", "rt", "sync", "time"] }
 toml = "0.8"
+winsafe = { version = "0.0.29", features = ["user", "version"] }
 tauri = { version = "2", features = [] }
 tauri-build = { version = "2", features = [] }
 tauri-plugin-single-instance = "2"

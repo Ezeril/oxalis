@@ -20,6 +20,6 @@ test("les listes sont isolées une seule fois, quand la page est prête", () => 
   page.dispatchEvent(new Event("DOMContentLoaded"));
   page.dispatchEvent(new Event("DOMContentLoaded"));
   assert.deepEqual(styles.map((style) => style.textContent), [
-    '[class*="membersWrap_"],[class*="privateChannels_"],[class*="nowPlayingColumn_"]{will-change:opacity}',
+    '[class*="membersWrap_"],[class*="privateChannels_"],[class*="nowPlayingColumn_"],[class*="sidebarList_"]>nav{will-change:opacity}',
   ]);
 });

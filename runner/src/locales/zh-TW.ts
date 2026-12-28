@@ -58,6 +58,7 @@ export default (): Strings => ({
   double_click: ["按兩下回覆", "按兩下訊息即可回覆，按兩下自己的訊息即可編輯。按住 Shift 可在回覆時不提及對方。"],
   valid_mentions: ["修復未知提及", "有人被提及時，顯示真實名稱，而不是 @未知使用者。"],
   member_count: ["顯示成員數量", "在成員清單上方顯示線上人數、伺服器總人數和語音中的人數。"],
+  read_all: ["將所有伺服器標為已讀", "在伺服器清單頂端新增一個按鈕。按一下即可將所有頻道標為已讀，且無法復原。私人訊息不受影響。"],
   membersOnline: "{count} 人在線上",
   membersTotal: { other: "{count} 位成員" },
   membersVoice: "{count} 人在語音中",

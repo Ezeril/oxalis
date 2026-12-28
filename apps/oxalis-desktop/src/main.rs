@@ -7,10 +7,12 @@ mod background;
 mod badge;
 mod boot;
 mod downloads;
+mod game_list;
 mod games;
 mod journal;
 mod links;
 mod plugins;
+mod shared;
 mod updates;
 mod user_plugins;
 
@@ -257,15 +259,12 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn Error>> {
         .decorations(!features.custom_titlebar)
         .background_color(tauri::window::Color(18, 18, 20, 255))
         .shadow(!features.custom_titlebar)
-        .no_redirection_bitmap(true)
-        .visible(config.general.start_minimized)
         .resizable(!features.custom_titlebar)
         .on_document_title_changed(move |window, title| {
             if let Some(taskbar) = &on_title {
                 taskbar.title_changed(&window, &title);
             }
         })
-        .on_page_load(|window, _| background::reveal(&window))
         .on_navigation(|url| {
             let allowed = boot::is_allowed_url(url);
             if !allowed {
@@ -303,11 +302,10 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn Error>> {
     background::follow_window(&window);
     if config.general.start_minimized {
         window.minimize()?;
-    } else {
-        background::reveal_later(window.clone());
     }
 
     app.manage(games::Detector::new(folder.join(games::FILE_NAME)));
+    app.manage(shared::start(config.general.safe_mode));
     app.manage(AppState {
         plugins: Mutex::new(manager),
         config: store,
@@ -360,6 +358,7 @@ fn main() {
             open_plugins_folder,
             restart_app,
             save_config,
+            shared::shared_activities,
             updates::check_update,
             updates::install_update
         ])

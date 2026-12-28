@@ -58,6 +58,7 @@ export default (): Strings => ({
   double_click: ["Odpowiadaj dwukrotnym kliknięciem", "Kliknij dwukrotnie wiadomość, aby na nią odpowiedzieć, lub własną, aby ją edytować. Z klawiszem Shift odpowiadasz bez wzmianki."],
   valid_mentions: ["Napraw nieznane wzmianki", "Pokazuje prawdziwą nazwę zamiast @nieznany-użytkownik, gdy ktoś zostanie wspomniany."],
   member_count: ["Pokaż liczbę członków", "Pokazuje nad listą członków, ile osób jest online, na serwerze i na kanałach głosowych."],
+  read_all: ["Oznacz wszystkie serwery jako przeczytane", "Dodaje przycisk na górze listy serwerów. Jedno kliknięcie oznacza wszystkie ich kanały jako przeczytane i nie da się tego cofnąć. Wiadomości prywatne się nie zmieniają."],
   membersOnline: "{count} online",
   membersTotal: { one: "{count} członek", few: "{count} członków", many: "{count} członków", other: "{count} członka" },
   membersVoice: "{count} na kanałach głosowych",

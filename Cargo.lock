@@ -2374,7 +2374,7 @@ dependencies = [
 
 [[package]]
 name = "oxalis-config"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "serde",
  "tempfile",
@@ -2384,7 +2384,7 @@ dependencies = [
 
 [[package]]
 name = "oxalis-core"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "oxalis-config",
  "oxalis-patch",
@@ -2395,7 +2395,7 @@ dependencies = [
 
 [[package]]
 name = "oxalis-desktop"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "ab_glyph",
  "oxalis-config",
@@ -2412,12 +2412,14 @@ dependencies = [
  "tauri-plugin-updater",
  "tempfile",
  "thiserror 2.0.21",
+ "tokio",
  "toml 0.8.23",
+ "winsafe",
 ]
 
 [[package]]
 name = "oxalis-patch"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "regex",
  "serde",
@@ -2427,7 +2429,7 @@ dependencies = [
 
 [[package]]
 name = "oxalis-plugin-api"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "oxalis-patch",
  "semver",
@@ -4634,6 +4636,12 @@ dependencies = [
  "cfg-if",
  "windows-sys 0.61.2",
 ]
+
+[[package]]
+name = "winsafe"
+version = "0.0.29"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9ef0ffc427f045c0cc9ebffd6f4f91153dcd2a1547b5c3c29ee3f541e16e95c6"
 
 [[package]]
 name = "wit-bindgen"
