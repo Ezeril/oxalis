@@ -71,4 +71,8 @@ Ces noms viennent de Discord et peuvent changer sans prévenir. Pour les découv
 
 Clique sur « Redémarrer », puis active le plugin sur sa carte. En cas d'erreur, la carte indique la ligne à corriger. Si un plugin empêche Discord de s'afficher, mets `safe_mode = true` sous `[general]` dans `%APPDATA%\org.oxalis.desktop\oxalis.toml`.
 
+## Partager ton plugin
+
+La [bibliothèque de plugins](https://oxalis.officiel-dev.workers.dev/plugins) réunit les plugins à télécharger. Sa page explique [comment proposer le tien](https://oxalis.officiel-dev.workers.dev/plugins#proposer) et ce qui est demandé pour l'accepter.
+
 > ⚠️ Un script ou un patch a accès à tout ton compte Discord, messages compris. N'installe que des plugins de personnes de confiance.
