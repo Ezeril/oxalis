@@ -2,6 +2,16 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Le projet suit [SemVer](https://semver.org/lang/fr/).
 
+## [0.1.3] — bibliothèque de plugins et corrections orthographiques
+
+### Ajouté
+
+- Bibliothèque de plugins dans la page Plugins : chaque plugin partagé s'installe d'un clic, puis se met à jour ou se supprime au même endroit. Il reste désactivé jusqu'à ce que tu l'actives, et un seul redémarrage suffit. Un lien ouvre son code avant l'installation. Un plugin personnel ou modifié n'est jamais remplacé ni supprimé.
+- Réglages de plugins : un créateur déclare une couleur, un interrupteur ou un texte dans `plugin.toml`, et Oxalis l'affiche sur la carte du plugin, le retient et l'applique sans redémarrer. Le plugin le lit dans `style.css` (`var(--oxalis-…)`) ou avec `oxalis.setting` et `oxalis.onSetting`. Le plugin d'exemple en montre un.
+- Recherche en haut de la page Plugins : elle filtre les plugins fournis, ceux de la bibliothèque et les tiens, d'après leur nom, leur description ou leur créateur, sans tenir compte des accents. Échap l'efface.
+- Avis quand un plugin installé depuis la bibliothèque a une nouvelle version : « Voir » ouvre la page Plugins sur ce plugin, « Plus tard » cache l'avis jusqu'au prochain démarrage ou à la version suivante. Oxalis vérifie au démarrage, puis toutes les six heures, seulement si un tel plugin est installé.
+- Corrections orthographiques dans le menu du clic droit d'Oxalis : jusqu'à cinq propositions en haut du menu pour un mot mal écrit, dans la langue de Discord et celles du moteur web. Elles viennent du correcteur de Windows, sur l'ordinateur ; le mot n'est ni envoyé ni noté. Il fallait jusqu'ici ouvrir le menu du moteur web avec `Maj` + clic droit, qui reste disponible pour ajouter un mot au dictionnaire.
+
 ## [0.1.2] — corrections
 
 ### Performances

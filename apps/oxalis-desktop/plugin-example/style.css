@@ -1,4 +1,5 @@
 /* Les attributs comme data-list-id changent moins souvent que les classes. */
+/* --oxalis-couleur est le réglage « couleur » déclaré dans plugin.toml. */
 [data-list-id="chat-messages"] > li:hover {
-  box-shadow: inset 3px 0 #a78bfa;
+  box-shadow: inset 3px 0 var(--oxalis-couleur);
 }

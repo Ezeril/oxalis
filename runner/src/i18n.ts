@@ -82,7 +82,7 @@ export interface Strings {
   copy: string;
   paste: string;
   selectAll: string;
-  spellingHint: string;
+  noSuggestion: string;
   copyError: string;
   pasteError: string;
   saveFileError: string;
@@ -141,6 +141,19 @@ export interface Strings {
   accessPatches: string;
   accessScripts: string;
   accessWarning: string;
+  library: string;
+  libraryHelp: string;
+  libraryError: string;
+  libraryActionError: string;
+  install: string;
+  installed: string;
+  remove: string;
+  readCode: string;
+  resetSettings: string;
+  searchPlugins: string;
+  noPlugin: string;
+  pluginUpdates: string;
+  pluginUpdatesShow: string;
 }
 
 export const PLUGIN_TEXTS: Readonly<Record<string, "double_click" | "valid_mentions" | "member_count" | "read_all">> = {

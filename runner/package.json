@@ -8,7 +8,7 @@
   "scripts": {
     "build": "esbuild src/index.ts --bundle --format=iife --global-name=OxalisRunner --target=chrome120 --minify --charset=utf8 --legal-comments=none --outfile=dist/oxalis-runner.js",
     "typecheck": "tsc --noEmit",
-    "test": "node --test test/context-menu.test.ts test/double-click.test.ts test/extras.test.ts test/games.test.ts test/i18n.test.ts test/member-count.test.ts test/layers.test.ts test/members.test.ts test/page.test.ts test/patch.test.ts test/plugin-assets.test.ts test/read-all.test.ts test/report.test.ts test/screenshare.test.ts test/server-buttons.test.ts test/settings.test.ts test/shared.test.ts test/startup.test.ts test/stores.test.ts test/titlebar.test.ts test/updates.test.ts test/users.test.ts test/valid-mentions.test.ts test/webpack-interceptor.test.ts",
+    "test": "node --test test/context-menu.test.ts test/double-click.test.ts test/extras.test.ts test/games.test.ts test/i18n.test.ts test/member-count.test.ts test/layers.test.ts test/library.test.ts test/members.test.ts test/page.test.ts test/patch.test.ts test/plugin-assets.test.ts test/plugin-settings.test.ts test/plugin-updates.test.ts test/read-all.test.ts test/report.test.ts test/screenshare.test.ts test/server-buttons.test.ts test/settings.test.ts test/shared.test.ts test/spelling.test.ts test/startup.test.ts test/stores.test.ts test/titlebar.test.ts test/updates.test.ts test/users.test.ts test/valid-mentions.test.ts test/webpack-interceptor.test.ts",
     "check": "npm run typecheck && npm test && npm run build"
   },
   "devDependencies": {

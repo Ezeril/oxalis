@@ -9,12 +9,13 @@ use std::process::Command;
 use oxalis_core::PluginManager;
 use oxalis_core::api::semver::{Version, VersionReq};
 use oxalis_core::api::{
-    Author, Patch, Permission, Plugin, PluginManifest, is_valid_discord_id, is_valid_plugin_id,
+    Author, Patch, Permission, Plugin, PluginManifest, Setting, is_valid_discord_id,
+    is_valid_plugin_id,
 };
 use serde::Deserialize;
 
 pub const FOLDER_NAME: &str = "plugins";
-const MAX_FILE_BYTES: u64 = 2 * 1024 * 1024;
+pub const MAX_FILE_BYTES: u64 = 2 * 1024 * 1024;
 
 const EXAMPLE: [(&str, &str); 2] = [
     ("plugin.toml", include_str!("../plugin-example/plugin.toml")),
@@ -39,6 +40,8 @@ struct Description {
     api: Option<VersionReq>,
     #[serde(default)]
     dependencies: Vec<String>,
+    #[serde(default)]
+    settings: Vec<Setting>,
     #[serde(default)]
     patches: Vec<Patch>,
 }
@@ -131,6 +134,9 @@ fn read_plugin(dir: &Path, id: &str) -> Result<UserPlugin, String> {
     for dependency in description.dependencies {
         manifest = manifest.depends_on(dependency);
     }
+    for setting in description.settings {
+        manifest = manifest.setting(setting);
+    }
     for (present, permission) in [
         (!description.patches.is_empty(), Permission::ClientPatches),
         (style.is_some(), Permission::Styles),
@@ -146,6 +152,13 @@ fn read_plugin(dir: &Path, id: &str) -> Result<UserPlugin, String> {
         style,
         script,
     })
+}
+
+pub fn register_plugin(manager: &mut PluginManager, dir: &Path, id: &str) -> Result<(), String> {
+    let plugin = read_plugin(dir, id)?;
+    manager
+        .register(Box::new(plugin))
+        .map_err(|e| e.to_string())
 }
 
 pub fn register_folder(manager: &mut PluginManager, dir: &Path) -> (Vec<String>, Vec<Broken>) {
@@ -168,12 +181,7 @@ pub fn register_folder(manager: &mut PluginManager, dir: &Path) -> (Vec<String>,
         if id.starts_with('.') {
             continue;
         }
-        let result = read_plugin(&path, &id).and_then(|plugin| {
-            manager
-                .register(Box::new(plugin))
-                .map_err(|e| e.to_string())
-        });
-        match result {
+        match register_plugin(manager, &path, &id) {
             Ok(()) => added.push(id),
             Err(reason) => broken.push(Broken { folder: id, reason }),
         }
@@ -181,7 +189,7 @@ pub fn register_folder(manager: &mut PluginManager, dir: &Path) -> (Vec<String>,
     (added, broken)
 }
 
-fn create_folder(dir: &Path) -> io::Result<()> {
+pub fn create_folder(dir: &Path) -> io::Result<()> {
     if dir.exists() {
         return Ok(());
     }
@@ -206,6 +214,7 @@ pub fn open_folder(dir: &Path) -> io::Result<()> {
 mod tests {
     use super::*;
     use oxalis_config::Config;
+    use oxalis_core::api::SettingValue;
 
     fn add(root: &Path, folder: &str, files: &[(&str, &str)]) {
         let dir = root.join(folder);
@@ -240,12 +249,12 @@ mod tests {
 
         let mut config = Config::default();
         manager.start_enabled(&config);
-        assert!(manager.active_assets().is_empty() && manager.active_patches().is_empty());
+        assert!(manager.active_assets(&config).is_empty() && manager.active_patches().is_empty());
 
         config.set_plugin_enabled("demo", true);
         manager.start_enabled(&config);
         assert_eq!(manager.active_patches().len(), 1);
-        let assets = manager.active_assets();
+        let assets = manager.active_assets(&config);
         assert_eq!(assets[0].style.as_deref(), Some("a{}"));
         assert_eq!(assets[0].script.as_deref(), Some("1"));
         let (manifest, _) = manager.plugins().next().unwrap();
@@ -288,6 +297,64 @@ mod tests {
                 "vide"
             ]
         );
+    }
+
+    const COLOR: &str = "[[settings]]\nid = \"couleur\"\ntype = \"color\"\nlabel = \"Couleur\"\ndefault = \"#a78bfa\"\n";
+
+    #[test]
+    fn settings_reach_the_page_with_the_saved_value() {
+        let root = tempfile::tempdir().unwrap();
+        let toml = format!("{MINIMAL}{COLOR}");
+        add(
+            root.path(),
+            "demo",
+            &[("plugin.toml", &toml), ("style.css", "a{}")],
+        );
+        let mut manager = PluginManager::new();
+        assert_eq!(register_folder(&mut manager, root.path()).1, vec![]);
+
+        let mut config = Config::default();
+        config.set_plugin_enabled("demo", true);
+        manager.start_enabled(&config);
+        let value = |config: &Config| manager.active_assets(config)[0].settings[0].1.clone();
+        assert_eq!(value(&config), SettingValue::Text("#a78bfa".to_owned()));
+
+        let saved = toml::Value::String("#00ccff".to_owned());
+        let plugin = config.plugins.get_mut("demo").unwrap();
+        plugin.settings.insert("couleur".to_owned(), saved);
+        assert_eq!(value(&config), SettingValue::Text("#00ccff".to_owned()));
+    }
+
+    #[test]
+    fn wrong_settings_are_explained() {
+        let reason = |settings: &str| {
+            let root = tempfile::tempdir().unwrap();
+            let toml = format!("{MINIMAL}{settings}");
+            add(root.path(), "demo", &[("plugin.toml", &toml)]);
+            let (_, broken) = register_folder(&mut PluginManager::new(), root.path());
+            broken[0].reason.clone()
+        };
+        for (settings, expected) in [
+            (
+                COLOR.replace("#a78bfa", "violet"),
+                "réglage « couleur » : `default` doit être une couleur",
+            ),
+            (
+                COLOR.replace("\"#a78bfa\"", "3"),
+                "plugin.toml, ligne 7 : `default` attend du texte",
+            ),
+            (
+                COLOR.replace("\"color\"", "\"colour\""),
+                "plugin.toml, ligne 5 : unknown variant `colour`",
+            ),
+            (
+                format!("{COLOR}{COLOR}"),
+                "réglage « couleur » : un autre réglage",
+            ),
+        ] {
+            let found = reason(&settings);
+            assert!(found.starts_with(expected), "{found}");
+        }
     }
 
     #[test]

@@ -24,7 +24,7 @@ function fakePage(t: TestContext) {
 
 test("les plugins démarrent une seule fois, quand la page est prête", (t) => {
   const page = fakePage(t);
-  startPluginAssets([{ id: "a", style: "b{}", script: "ran.push('a'); // fin" }]);
+  startPluginAssets([{ id: "a", style: "b{}", script: "ran.push('a'); // fin", settings: [] }]);
   assert.deepEqual([page.styles.length, page.ran.length], [0, 0]);
   page.document.dispatchEvent(new Event("DOMContentLoaded"));
   page.document.dispatchEvent(new Event("DOMContentLoaded"));
@@ -36,9 +36,9 @@ test("un script en erreur ou mal écrit n'arrête pas les autres plugins", (t) =
   const page = fakePage(t);
   page.document.readyState = "complete";
   startPluginAssets([
-    { id: "syntaxe", style: null, script: "}{" },
-    { id: "erreur", style: null, script: "throw new Error('x')" },
-    { id: "bon", style: null, script: "const prive = 1; ran.push('bon', typeof oxalis.loadUser, oxalis.title())" },
+    { id: "syntaxe", style: null, script: "}{", settings: [] },
+    { id: "erreur", style: null, script: "throw new Error('x')", settings: [] },
+    { id: "bon", style: null, script: "const prive = 1; ran.push('bon', typeof oxalis.loadUser, oxalis.title())", settings: [] },
   ]);
   assert.deepEqual(page.ran, ["bon", "function", "bon"]);
   assert.equal(page.warnings().length, 2);

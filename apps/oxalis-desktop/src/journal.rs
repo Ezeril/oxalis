@@ -344,11 +344,12 @@ pub fn get_report(app: AppHandle, state: State<'_, crate::AppState>) -> Result<R
     } else {
         recent.join("\n")
     };
+    let personal = state.personal.lock().map_err(crate::command_error)?;
     Ok(ReportView {
         text: format!(
             "Oxalis {}\nWebView2 : {engine}\n{}\n\nJournal :\n{journal}",
             env!("CARGO_PKG_VERSION"),
-            describe(&config, &state.user_ids),
+            describe(&config, &personal.ids),
         ),
         issues: issues_url(app.config().plugins.0.get("updater")),
     })

@@ -6,7 +6,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::panic::{self, AssertUnwindSafe};
 
 use oxalis_config::Config;
-use oxalis_plugin_api::{Patch, Permission, Plugin, PluginContext, PluginManifest};
+use oxalis_plugin_api::{
+    Patch, Permission, Plugin, PluginContext, PluginManifest, Setting, SettingValue,
+};
 
 use crate::CoreError;
 
@@ -34,6 +36,7 @@ pub struct PluginAssets {
     pub id: String,
     pub style: Option<String>,
     pub script: Option<String>,
+    pub settings: Vec<(Setting, SettingValue)>,
 }
 
 struct Entry {
@@ -90,6 +93,12 @@ impl PluginManager {
             },
         );
         Ok(())
+    }
+
+    pub fn unregister(&mut self, id: &str) -> Result<StopReport, CoreError> {
+        let report = self.stop_plugin(id)?;
+        self.entries.remove(id);
+        Ok(report)
     }
 
     pub fn plugins(&self) -> impl Iterator<Item = (&PluginManifest, &PluginState)> + '_ {
@@ -314,13 +323,23 @@ impl PluginManager {
         patches
     }
 
-    pub fn active_assets(&self) -> Vec<PluginAssets> {
+    pub fn active_assets(&self, config: &Config) -> Vec<PluginAssets> {
         self.running_order
             .iter()
-            .map(|id| PluginAssets {
-                id: id.clone(),
-                style: self.entries[id].plugin.style().map(str::to_owned),
-                script: self.entries[id].plugin.script().map(str::to_owned),
+            .map(|id| {
+                let plugin = &self.entries[id].plugin;
+                let saved = config.plugin_settings(id);
+                PluginAssets {
+                    id: id.clone(),
+                    style: plugin.style().map(str::to_owned),
+                    script: plugin.script().map(str::to_owned),
+                    settings: plugin
+                        .manifest()
+                        .settings
+                        .iter()
+                        .map(|setting| (setting.clone(), setting.value(saved)))
+                        .collect(),
+                }
             })
             .filter(|assets| assets.style.is_some() || assets.script.is_some())
             .collect()
@@ -535,6 +554,31 @@ mod tests {
 
         assert_eq!(m.start_enabled(&config).started, ["core"]);
         assert!(matches!(m.stop_plugin("core"), Err(CoreError::Required(_))));
+    }
+
+    #[test]
+    fn unregistered_plugin_can_come_back() {
+        let log = Log::default();
+        let mut manager = PluginManager::new();
+        manager.register(plugin(&log, manifest("a"))).unwrap();
+        manager
+            .register(plugin(&log, manifest("b").depends_on("a")))
+            .unwrap();
+        let mut config = Config::default();
+        config.set_plugin_enabled("b", true);
+        manager.start_enabled(&config);
+        assert_eq!(manager.unregister("a").unwrap().stopped, ["b", "a"]);
+        assert!(manager.state("a").is_none());
+        assert!(manager.active_assets(&config).is_empty());
+        manager.register(plugin(&log, manifest("a"))).unwrap();
+        assert_eq!(manager.state("a"), Some(&PluginState::Stopped));
+
+        manager
+            .register(plugin(&log, manifest("sys").required()))
+            .unwrap();
+        manager.start_enabled(&Config::default());
+        assert!(manager.unregister("sys").is_err());
+        assert!(manager.state("sys").is_some());
     }
 
     #[test]

@@ -28,14 +28,14 @@ Ce fichier indique où se trouve chaque élément. À mettre à jour dès qu'un 
 
 | Fichier | Contenu |
 |---|---|
-| `src/lib.rs` | `API_VERSION`, `Permission`, `PluginManifest` (constructeur et `validate`), `is_valid_plugin_id`, `ManifestError`, `PluginError`, `PluginContext`, trait `Plugin`, tests |
+| `src/lib.rs` | `API_VERSION`, `Permission`, `Setting` (type, valeur acceptée ou par défaut), `PluginManifest` (constructeur et `validate`), `is_valid_plugin_id`, `ManifestError`, `PluginError`, `PluginContext`, trait `Plugin`, tests |
 
 ## `crates/oxalis-core`
 
 | Fichier | Contenu |
 |---|---|
 | `src/lib.rs` | `CoreError`, réexportations |
-| `src/manager.rs` | `PluginManager` (`register`, `start_enabled`, `start_plugin`, `stop_plugin`, `stop_all`, `active_patches`, `active_assets`), `PluginState`, `StartReport`, `StopReport`, parcours des dépendances (`visit`), isolation des paniques, tests |
+| `src/manager.rs` | `PluginManager` (`register`, `start_enabled`, `start_plugin`, `stop_plugin`, `unregister`, `stop_all`, `active_patches`, `active_assets`), `PluginState`, `StartReport`, `StopReport`, parcours des dépendances (`visit`), isolation des paniques, tests |
 
 ## `apps/oxalis-desktop`
 
@@ -47,19 +47,21 @@ Ce fichier indique où se trouve chaque élément. À mettre à jour dès qu'un 
 | `src/game_list.rs` | Listes publiques de Discord (`load`) et reconnaissance d'un programme (`Index::find`), numéro Steam (`steam_id`), tests |
 | `src/games.rs` | Programmes et fenêtres ouverts, temps de jeu (`Session`), commande `current_game`, tests |
 | `src/shared.rs` | Canal local des applications qui partagent leur activité (`start`), contrôle des champs (`checked`), commande `shared_activities`, tests |
+| `src/spelling.rs` | Corrections d'un mot par le correcteur de Windows : langues (`choose`), propositions (`suggestions`), commande `check_spelling`, tests |
 | `src/links.rs` | `open_external` : liens externes HTTPS ouverts dans le navigateur par défaut, tests |
 | `src/updates.rs` | Mise à jour signée : `check_update`, `install_update`, progression, tests |
 | `src/journal.rs` | Journal local des problèmes : `log_warning!`, `log_error!`, `clean` (données privées), `watch_panics`, commandes `log_problem`, `take_problem`, `get_report`, tests |
 | `src/background.rs` | Consommation : arguments du moteur web, page masquée quand la fenêtre est réduite, test |
 | `src/badge.rs` | Pastille des mentions : `parse_title`, proportions officielles (constantes, `Placement`), `render_mentions`, `render_unread`, chiffres de secours (`glyph`, `vector_layout`), `Taskbar` (titre de la page, retour au premier plan, changement d'échelle), clignotement (`mention_arrived`), tests |
 | `src/plugins.rs` | `register_builtin` : plugin système `oxalis-info` et plugins `double-click`, `valid-mentions`, `member-count` et `read-all`, `creators` : créateurs d'Oxalis, tests |
-| `src/user_plugins.rs` | Plugins personnels : `register_folder` (lecture du dossier), `open_folder` (création et ouverture), tests |
+| `src/user_plugins.rs` | Plugins personnels : `register_folder` (lecture du dossier), `register_plugin` (un seul plugin), `open_folder` (création et ouverture), tests |
+| `src/library.rs` | Bibliothèque de plugins : liste (`parse_index`), téléchargement vérifié, mise en place (`place`), `is_intact`, commandes `get_library`, `install_plugin`, `remove_plugin`, tests |
 | `plugins/*/script.js` | Scripts des plugins intégrés |
 | `plugin-example/` | Plugin d'exemple copié dans le dossier de l'utilisateur à sa création |
 | `build.rs` | Vérifie que l'exécutant est compilé, puis lance `tauri_build` |
 | `tauri.conf.json` | Identité, CSP de l'interface locale, installateur NSIS sans droits administrateur |
 | `capabilities/local-ui.json` | Droits IPC d'une interface locale ; aucune fenêtre ne l'utilise actuellement |
-| `capabilities/discord-window.json` | Droits de la page du client web : quatre commandes de fenêtre (D8), configuration et liste des plugins (D13), ouverture de leur dossier (D15), redémarrage (D16), mise à jour (D17), journal et rapport (D21), jeu en cours (D24), activités des applications (D28) |
+| `capabilities/discord-window.json` | Droits de la page du client web : quatre commandes de fenêtre (D8), configuration et liste des plugins (D13), ouverture de leur dossier (D15), redémarrage (D16), mise à jour (D17), journal et rapport (D21), jeu en cours (D24), activités des applications (D28), bibliothèque de plugins (D30), corrections orthographiques (D32) |
 | `installer/` | Images de l'installeur et description affichée au début, en 22 langues |
 | `icons/` | Icônes générées depuis `assets/oxalis-icon-source.png` |
 
@@ -79,15 +81,19 @@ Ce fichier indique où se trouve chaque élément. À mettre à jour dès qu'un 
 | `src/screenshare.ts` | Fenêtre de choix avant le partage d'écran et remplacement de `getDisplayMedia` |
 | `src/screenshare-options.ts` | Logique pure : `parseChoice`, `buildConstraints` |
 | `src/webpack-interceptor.ts` | Interception des modules de Discord (groupes et table principale) et transformation des factories avant exécution, retour à l'original en cas d'échec |
-| `src/settings.ts` | Catégorie Oxalis dans les réglages Discord et ses pages (`PAGES`), rubriques et options (`SECTIONS`), cartes des plugins (`pluginCard`), créateurs (`CREATORS`), enregistrement immédiat, raccourci `Ctrl+,` |
+| `src/settings.ts` | Catégorie Oxalis dans les réglages Discord et ses pages (`PAGES`), rubriques et options (`SECTIONS`), cartes des plugins (`pluginCard`) et leurs réglages (`pluginOptions`), créateurs (`CREATORS`), enregistrement immédiat, raccourci `Ctrl+,` |
+| `src/library.ts` | Cartes de la bibliothèque : plugins installés et à installer réunis (`shelf`), recherche (`isFound`), description selon la langue, lien vers le code ; `test/library.test.ts` |
 | `src/games.ts` | Jeu en cours affiché sur le profil (`startGames`), selon le réglage de Discord ; `test/games.test.ts` |
 | `src/shared.ts` | Activités partagées par les applications, avec leurs images (`followShared`) ; `test/shared.test.ts` |
 | `src/stores.ts` | Données et actions internes de Discord pour les plugins (`store`, `dispatch`, `onAction`, `whenReady`) ; `test/stores.test.ts` |
 | `src/server-buttons.ts` | Boutons des plugins dans la liste des serveurs (`addServerButton`) ; `test/server-buttons.test.ts` |
 | `src/plugin-assets.ts` | Styles et scripts des plugins actifs (`startPluginAssets`) |
+| `src/plugin-settings.ts` | Valeurs des réglages de plugins, données au script et au style, changées sans redémarrer (`startPluginSettings`, `changeSetting`, `onSetting`) ; `test/plugin-settings.test.ts` |
+| `src/plugin-updates.ts` | Avis de nouvelle version des plugins de la bibliothèque (`startPluginUpdates`, `checkPluginUpdates`, `pluginUpdatesSeen`) ; `test/plugin-updates.test.ts` |
 | `src/members.ts` | Nombres de membres lus dans la mémoire du client (`memberCounts`, `onMemberCounts`) ; `test/members.test.ts` |
 | `src/users.ts` | Profils publics et photos actuelles, demandés à la fonction interne du client (`loadUser`, `currentPhoto`) |
 | `src/context-menu.ts` | Menu du clic droit, message de téléchargement, raccourcis du moteur web (`installContextMenu`) |
+| `src/spelling.ts` | Mot cliqué dans un champ, corrections et remplacement (`findCorrection`, `wordAt`) ; `test/spelling.test.ts` |
 | `src/extras.ts` | Options de confort : flou en arrière-plan, filtre du soir, heure (`startExtras`, `applyExtras`) |
 | `src/updates.ts` | Recherche des mises à jour, message en bas à droite, état repris dans « À propos » (`startUpdates`, `updateText`) |
 | `src/i18n.ts` | Liste des textes et des langues, choix selon Discord (`pickLanguage`, `currentStrings`), textes des plugins intégrés (`PLUGIN_TEXTS`, `pluginTitle`), nombres de membres accordés (`memberCountLabel`) ; `test/i18n.test.ts` |

@@ -9,9 +9,10 @@ import { startGames } from "./games.ts";
 import { installLayers } from "./layers.ts";
 import { reportPlugin, startReports } from "./report.ts";
 import { installScreenSharePicker } from "./screenshare.ts";
+import { startPluginUpdates } from "./plugin-updates.ts";
 import { startPluginAssets, type PluginAssets } from "./plugin-assets.ts";
 import { installWebpackInterceptor } from "./webpack-interceptor.ts";
-import { installSettings, loadGeneral } from "./settings.ts";
+import { installSettings, loadGeneral, showPluginUpdates } from "./settings.ts";
 import { installTitlebar } from "./titlebar.ts";
 import { startUpdates } from "./updates.ts";
 
@@ -53,6 +54,8 @@ export function start(boot: Boot): void {
   if (boot.features.customTitlebar) safely("barre de titre", installTitlebar);
 
   safely("mises à jour", startUpdates);
+
+  safely("mises à jour des plugins", () => startPluginUpdates(showPluginUpdates));
 
   if (boot.safeMode) {
     warn("mode sans échec : aucun patch ni fonction optionnelle.");

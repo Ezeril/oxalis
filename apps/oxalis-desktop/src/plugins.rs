@@ -202,7 +202,10 @@ mod tests {
         let mut manager = PluginManager::new();
         register_builtin(&mut manager).unwrap();
         manager.start_enabled(&Config::default());
-        assert!(manager.active_patches().is_empty() && manager.active_assets().is_empty());
+        assert!(
+            manager.active_patches().is_empty()
+                && manager.active_assets(&Config::default()).is_empty()
+        );
 
         let mut config = Config::default();
         config.set_plugin_enabled("double-click", true);

@@ -71,7 +71,7 @@ test("le mode sans échec n'exécute aucun plugin", (t) => {
   for (const [safeMode, expected] of [[true, 0], [false, 1]] as const) {
     const page = fakePage(t);
     setGlobal("pluginRuns", 0);
-    start({ ...BOOT, safeMode, plugins: [{ id: "demo", style: null, script: "pluginRuns++" }] });
+    start({ ...BOOT, safeMode, plugins: [{ id: "demo", style: null, script: "pluginRuns++", settings: [] }] });
     Object.assign(page.document, { documentElement: { append() {} }, createElement: () => ({}) });
     page.document.dispatchEvent(new Event("DOMContentLoaded"));
     assert.equal((globalThis as { pluginRuns?: number }).pluginRuns, expected, `safeMode=${safeMode}`);

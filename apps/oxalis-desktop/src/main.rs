@@ -10,19 +10,21 @@ mod downloads;
 mod game_list;
 mod games;
 mod journal;
+mod library;
 mod links;
 mod plugins;
 mod shared;
+mod spelling;
 mod updates;
 mod user_plugins;
 
 use std::error::Error;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use oxalis_config::{CONFIG_FILE_NAME, CURRENT_SCHEMA, Config, ConfigStore};
-use oxalis_core::api::Author;
+use oxalis_core::api::{Author, Permission, PluginManifest, Setting, SettingValue};
 use oxalis_core::{PluginManager, PluginState};
 use serde::Serialize;
 use tauri::menu::{MenuBuilder, PredefinedMenuItem};
@@ -42,9 +44,69 @@ struct AppState {
     plugins: Mutex<PluginManager>,
     config: ConfigStore,
     user_plugins: PathBuf,
-    user_ids: Vec<String>,
-    broken: Vec<user_plugins::Broken>,
+    personal: Mutex<Personal>,
     always_on_top: Arc<AtomicBool>,
+}
+
+struct Personal {
+    ids: Vec<String>,
+    broken: Vec<user_plugins::Broken>,
+}
+
+impl Personal {
+    fn forget(&mut self, manager: &mut PluginManager, id: &str) -> Result<(), String> {
+        if self.ids.iter().any(|known| known == id) {
+            manager.unregister(id).map_err(command_error)?;
+        }
+        self.ids.retain(|known| known != id);
+        self.broken.retain(|broken| broken.folder != id);
+        Ok(())
+    }
+}
+
+impl AppState {
+    fn switch_off(&self, id: &str) -> Result<(), String> {
+        let mut config = self.config.load().map_err(command_error)?;
+        if config.plugin_choice(id) == Some(true) {
+            config.set_plugin_enabled(id, false);
+            self.config.save(&config).map_err(command_error)?;
+        }
+        Ok(())
+    }
+
+    fn add_plugin(
+        &self,
+        id: &str,
+        place: impl FnOnce(&Path) -> Result<(), String>,
+    ) -> Result<(), String> {
+        let mut manager = self.plugins.lock().map_err(command_error)?;
+        let mut personal = self.personal.lock().map_err(command_error)?;
+        let folder = self.user_plugins.join(id);
+        if manager.state(id).is_some() && !personal.ids.iter().any(|known| known == id) {
+            return Err("ce plugin est fourni avec Oxalis".to_owned());
+        }
+        user_plugins::create_folder(&self.user_plugins).map_err(command_error)?;
+        if !folder.exists() {
+            self.switch_off(id)?;
+        }
+        place(&self.user_plugins)?;
+        personal.forget(&mut manager, id)?;
+        user_plugins::register_plugin(&mut manager, &folder, id)?;
+        personal.ids.push(id.to_owned());
+        Ok(())
+    }
+
+    fn forget_plugin(
+        &self,
+        id: &str,
+        remove: impl FnOnce(&Path) -> Result<(), String>,
+    ) -> Result<(), String> {
+        let mut manager = self.plugins.lock().map_err(command_error)?;
+        let mut personal = self.personal.lock().map_err(command_error)?;
+        remove(&self.user_plugins)?;
+        personal.forget(&mut manager, id)?;
+        self.switch_off(id)
+    }
 }
 
 fn update_always_on_top(window: &WebviewWindow, wanted: bool) {
@@ -61,6 +123,13 @@ fn command_error(error: impl std::fmt::Display) -> String {
 }
 
 #[derive(Debug, Serialize)]
+struct SettingView {
+    #[serde(flatten)]
+    setting: Setting,
+    value: SettingValue,
+}
+
+#[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct PluginView {
     id: String,
@@ -70,16 +139,35 @@ struct PluginView {
     version: String,
     dependencies: Vec<String>,
     permissions: Vec<String>,
+    settings: Vec<SettingView>,
     required: bool,
     enabled: bool,
     state: String,
     error: Option<String>,
     forced_by_dependency: bool,
     personal: bool,
+    library: bool,
     broken: bool,
 }
 
-fn broken_view(broken: &user_plugins::Broken) -> PluginView {
+fn permission_names(manifest: &PluginManifest) -> Vec<String> {
+    manifest
+        .permissions
+        .iter()
+        .map(|permission| match permission {
+            Permission::ClientPatches => "client_patches",
+            Permission::Styles => "styles",
+            Permission::Scripts => "scripts",
+            Permission::Storage => "storage",
+            Permission::Notifications => "notifications",
+            Permission::Clipboard => "clipboard",
+            _ => "unknown",
+        })
+        .map(str::to_owned)
+        .collect()
+}
+
+fn broken_view(broken: &user_plugins::Broken, folder: &Path) -> PluginView {
     PluginView {
         id: format!("!{}", broken.folder),
         name: broken.folder.clone(),
@@ -88,12 +176,14 @@ fn broken_view(broken: &user_plugins::Broken) -> PluginView {
         version: String::new(),
         dependencies: Vec::new(),
         permissions: Vec::new(),
+        settings: Vec::new(),
         required: false,
         enabled: false,
         state: "failed".to_owned(),
         error: Some(broken.reason.clone()),
         forced_by_dependency: false,
         personal: true,
+        library: library::is_intact(&folder.join(&broken.folder)),
         broken: true,
     }
 }
@@ -101,12 +191,13 @@ fn broken_view(broken: &user_plugins::Broken) -> PluginView {
 fn plugin_view(
     manager: &PluginManager,
     config: &Config,
-    user_ids: &[String],
-    broken: &[user_plugins::Broken],
+    personal: &Personal,
+    folder: &Path,
 ) -> Vec<PluginView> {
     manager
         .plugins()
         .map(|(manifest, state)| {
+            let is_personal = personal.ids.contains(&manifest.id);
             let (state, error) = match state {
                 PluginState::Stopped => ("stopped".to_owned(), None),
                 PluginState::Running => ("running".to_owned(), None),
@@ -119,17 +210,13 @@ fn plugin_view(
                 authors: manifest.authors.clone(),
                 version: manifest.version.to_string(),
                 dependencies: manifest.dependencies.clone(),
-                permissions: manifest
-                    .permissions
+                permissions: permission_names(manifest),
+                settings: manifest
+                    .settings
                     .iter()
-                    .map(|permission| match permission {
-                        oxalis_core::api::Permission::ClientPatches => "client_patches".to_owned(),
-                        oxalis_core::api::Permission::Styles => "styles".to_owned(),
-                        oxalis_core::api::Permission::Scripts => "scripts".to_owned(),
-                        oxalis_core::api::Permission::Storage => "storage".to_owned(),
-                        oxalis_core::api::Permission::Notifications => "notifications".to_owned(),
-                        oxalis_core::api::Permission::Clipboard => "clipboard".to_owned(),
-                        _ => "unknown".to_owned(),
+                    .map(|setting| SettingView {
+                        value: setting.value(config.plugin_settings(&manifest.id)),
+                        setting: setting.clone(),
                     })
                     .collect(),
                 required: manifest.required,
@@ -150,11 +237,17 @@ fn plugin_view(
                     }),
                 state,
                 error,
-                personal: user_ids.contains(&manifest.id),
+                personal: is_personal,
+                library: is_personal && library::is_intact(&folder.join(&manifest.id)),
                 broken: false,
             }
         })
-        .chain(broken.iter().map(broken_view))
+        .chain(
+            personal
+                .broken
+                .iter()
+                .map(|broken| broken_view(broken, folder)),
+        )
         .collect()
 }
 
@@ -170,11 +263,12 @@ fn get_plugins(state: State<'_, AppState>) -> Result<Vec<PluginView>, String> {
         .plugins
         .lock()
         .map_err(|_| "verrou des plugins indisponible".to_owned())?;
+    let personal = state.personal.lock().map_err(command_error)?;
     Ok(plugin_view(
         &manager,
         &config,
-        &state.user_ids,
-        &state.broken,
+        &personal,
+        &state.user_plugins,
     ))
 }
 
@@ -239,7 +333,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn Error>> {
     let script = boot::init_script(
         RUNNER_JS,
         &manager.active_patches(),
-        &manager.active_assets(),
+        &manager.active_assets(&config),
         config.general.safe_mode,
         features,
     )?;
@@ -306,12 +400,15 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn Error>> {
 
     app.manage(games::Detector::new(folder.join(games::FILE_NAME)));
     app.manage(shared::start(config.general.safe_mode));
+    app.manage(library::Library::default());
     app.manage(AppState {
         plugins: Mutex::new(manager),
         config: store,
         user_plugins,
-        user_ids,
-        broken,
+        personal: Mutex::new(Personal {
+            ids: user_ids,
+            broken,
+        }),
         always_on_top,
     });
     Ok(())
@@ -355,10 +452,14 @@ fn main() {
             journal::get_report,
             journal::log_problem,
             journal::take_problem,
+            library::get_library,
+            library::install_plugin,
+            library::remove_plugin,
             open_plugins_folder,
             restart_app,
             save_config,
             shared::shared_activities,
+            spelling::check_spelling,
             updates::check_update,
             updates::install_update
         ])

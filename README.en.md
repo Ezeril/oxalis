@@ -18,9 +18,10 @@
 - **Screen sharing set up before you start**: resolution, smoothness and sound.
 - **Comfort**: always on top, blur in the background, warm filter in the evening, time in the bar.
 - **All 31 Discord languages**: Oxalis follows the one you chose.
+- **Right-click corrections** for a misspelled word, using the Windows spell checker.
 - **One-click updates**, with nothing to uninstall.
 
-Four plugins are included and off by default: double-click to reply, show member count, fix unknown mentions and mark all servers as read. You can also write your own: see [`PLUGINS.md`](PLUGINS.md) (in French).
+Four plugins are included and off by default: double-click to reply, show member count, fix unknown mentions and mark all servers as read. The [library](https://oxalis.officiel-dev.workers.dev/en/plugins) has more, installed in one click from the Plugins page. You can also write your own: see [`PLUGINS.md`](PLUGINS.md) (in French).
 
 ## Install
 
@@ -34,7 +35,7 @@ Windows may show "Windows protected your PC", because Oxalis is not widely known
 
 ## Your data
 
-Oxalis displays Discord's official web client. It installs no certificate, intercepts no traffic and injects nothing into other programs. For updates, it only checks this repository's releases page. It keeps a log of its own problems on your computer and never sends it.
+Oxalis displays Discord's official web client. It installs no certificate, intercepts no traffic and injects nothing into other programs. It checks this repository's releases page for updates, and the Oxalis website for the list of plugins in the library. Words to correct stay on your computer. It keeps a log of its own problems on your computer and never sends it.
 
 ## License
 

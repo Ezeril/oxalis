@@ -18,11 +18,12 @@
 - **Le partage d'écran réglé avant de commencer** : résolution, fluidité et son.
 - **Du confort** : toujours au premier plan, flou en arrière-plan, filtre chaud le soir, heure dans la barre.
 - **Les 31 langues de Discord** : Oxalis suit celle que tu as choisie.
+- **Des corrections au clic droit** sur un mot mal écrit, avec le correcteur de Windows.
 - **Des mises à jour en un clic**, sans rien désinstaller.
 
 ## Plugins
 
-Quatre plugins sont fournis, désactivés au départ : répondre d'un double-clic, afficher le nombre de membres, réparer les mentions inconnues et marquer tous les serveurs comme lus. Tu peux aussi [écrire les tiens](PLUGINS.md).
+Quatre plugins sont fournis, désactivés au départ : répondre d'un double-clic, afficher le nombre de membres, réparer les mentions inconnues et marquer tous les serveurs comme lus. La [bibliothèque](https://oxalis.officiel-dev.workers.dev/plugins) en propose d'autres, à installer d'un clic depuis la page Plugins. Tu peux aussi [écrire les tiens](PLUGINS.md).
 
 | Plugins | Paramètres |
 |---|---|
@@ -40,7 +41,7 @@ Windows peut afficher « Windows a protégé votre ordinateur », car Oxalis est
 
 ## Ce qu'Oxalis fait de tes données
 
-Oxalis affiche le client web officiel de Discord. Il n'installe aucun certificat, n'intercepte aucun trafic et n'injecte rien dans d'autres programmes. Pour les mises à jour, il interroge seulement la page des versions de ce dépôt.
+Oxalis affiche le client web officiel de Discord. Il n'installe aucun certificat, n'intercepte aucun trafic et n'injecte rien dans d'autres programmes. Il interroge la page des versions de ce dépôt pour ses mises à jour, et le site d'Oxalis pour la liste des plugins de la bibliothèque. Les mots à corriger restent sur ton ordinateur.
 
 Il garde un journal de ses propres problèmes dans `%APPDATA%\org.oxalis.desktop\logs` et ne l'envoie jamais. Pour signaler un problème, ouvre Paramètres > Oxalis > À propos : tu lis le rapport, puis tu choisis de le copier ou de l'ouvrir sur GitHub.
 

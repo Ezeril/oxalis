@@ -10,8 +10,16 @@
 
 name = "Exemple"
 version = "1.0.0"
-description = "Ajoute une ligne violette à gauche du message survolé."
+description = "Ajoute une ligne à gauche du message survolé, de la couleur de ton choix."
 
 # Un simple nom, ou un nom avec son identifiant Discord pour lier le profil :
 # authors = [{ name = "Ton nom", discord = "123456789012345678" }]
 authors = ["Oxalis"]
+
+# Un réglage, affiché sur la carte du plugin quand il est activé.
+# type : "color" (couleur), "toggle" (interrupteur) ou "text" (texte).
+[[settings]]
+id = "couleur"
+type = "color"
+label = "Couleur du trait"
+default = "#a78bfa"

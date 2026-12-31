@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "discord-window-controls",
-  "description": "Exceptions D8, D13, D15, D16, D17, D21, D24 et D28 : la page du client web peut déplacer, réduire, agrandir/restaurer et fermer SA fenêtre, lire ou enregistrer la configuration d'Oxalis, lire la liste des plugins, ouvrir leur dossier dans l'Explorateur, redémarrer Oxalis, chercher et installer sa mise à jour signée (sans choisir l'adresse), noter un problème dans le journal local, lire le rapport, connaître le jeu en cours et l'activité que les applications partagent. Aucun autre accès IPC.",
+  "description": "Exceptions D8, D13, D15, D16, D17, D21, D24, D28, D30 et D32 : la page du client web peut déplacer, réduire, agrandir/restaurer et fermer SA fenêtre, lire ou enregistrer la configuration d'Oxalis, lire la liste des plugins, ouvrir leur dossier dans l'Explorateur, installer ou supprimer un plugin de la bibliothèque officielle (sans choisir l'adresse), redémarrer Oxalis, chercher et installer sa mise à jour signée (sans choisir l'adresse), noter un problème dans le journal local, lire le rapport, connaître le jeu en cours et l'activité que les applications partagent, demander au correcteur de Windows des propositions pour un mot. Aucun autre accès IPC.",
   "windows": ["main"],
   "remote": {
     "urls": [
@@ -15,14 +15,18 @@
     "core:window:allow-minimize",
     "core:window:allow-toggle-maximize",
     "core:window:allow-close",
+    "allow-check-spelling",
     "allow-check-update",
     "allow-current-game",
     "allow-get-config",
+    "allow-get-library",
     "allow-get-plugins",
     "allow-get-report",
+    "allow-install-plugin",
     "allow-install-update",
     "allow-log-problem",
     "allow-open-plugins-folder",
+    "allow-remove-plugin",
     "allow-restart-app",
     "allow-save-config",
     "allow-shared-activities",

@@ -57,6 +57,82 @@ pub fn is_valid_discord_id(id: &str) -> bool {
     (17..=20).contains(&id.len()) && id.bytes().all(|b| b.is_ascii_digit())
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SettingKind {
+    Color,
+    Toggle,
+    Text,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(
+    untagged,
+    expecting = "`default` attend du texte entre guillemets, true ou false"
+)]
+pub enum SettingValue {
+    Toggle(bool),
+    Text(String),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Setting {
+    pub id: String,
+    #[serde(rename = "type")]
+    pub kind: SettingKind,
+    pub label: String,
+    pub default: SettingValue,
+}
+
+const MAX_SETTINGS: usize = 20;
+const MAX_LABEL_CHARS: usize = 80;
+const MAX_TEXT_CHARS: usize = 500;
+
+fn is_color(text: &str) -> bool {
+    text.strip_prefix('#')
+        .is_some_and(|digits| digits.len() == 6 && digits.bytes().all(|b| b.is_ascii_hexdigit()))
+}
+
+impl Setting {
+    pub fn accepts(&self, value: &SettingValue) -> bool {
+        match (self.kind, value) {
+            (SettingKind::Color, SettingValue::Text(text)) => is_color(text),
+            (SettingKind::Text, SettingValue::Text(text)) => text.chars().count() <= MAX_TEXT_CHARS,
+            (SettingKind::Toggle, SettingValue::Toggle(_)) => true,
+            _ => false,
+        }
+    }
+
+    pub fn value(&self, saved: Option<&toml::Table>) -> SettingValue {
+        let saved = match saved.and_then(|table| table.get(&self.id)) {
+            Some(toml::Value::Boolean(on)) => Some(SettingValue::Toggle(*on)),
+            Some(toml::Value::String(text)) => Some(SettingValue::Text(text.clone())),
+            _ => None,
+        };
+        saved
+            .filter(|value| self.accepts(value))
+            .unwrap_or_else(|| self.default.clone())
+    }
+
+    fn problem(&self) -> Option<&'static str> {
+        if !is_valid_plugin_id(&self.id) {
+            return Some("l'identifiant doit être en minuscules, chiffres et tirets");
+        }
+        if self.label.trim().is_empty() || self.label.chars().count() > MAX_LABEL_CHARS {
+            return Some("`label` doit contenir de 1 à 80 caractères");
+        }
+        if !self.accepts(&self.default) {
+            return Some(match self.kind {
+                SettingKind::Color => "`default` doit être une couleur comme \"#a78bfa\"",
+                SettingKind::Toggle => "`default` doit être true ou false",
+                SettingKind::Text => "`default` doit être un texte de 500 caractères au plus",
+            });
+        }
+        None
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PluginManifest {
     pub id: String,
@@ -67,6 +143,7 @@ pub struct PluginManifest {
     pub api: semver::VersionReq,
     pub dependencies: Vec<String>,
     pub permissions: Vec<Permission>,
+    pub settings: Vec<Setting>,
     pub required: bool,
     pub enabled_by_default: bool,
 }
@@ -82,6 +159,7 @@ impl PluginManifest {
             api: current_api_requirement(),
             dependencies: Vec::new(),
             permissions: Vec::new(),
+            settings: Vec::new(),
             required: false,
             enabled_by_default: false,
         }
@@ -116,6 +194,12 @@ impl PluginManifest {
         if !self.permissions.contains(&permission) {
             self.permissions.push(permission);
         }
+        self
+    }
+
+    #[must_use]
+    pub fn setting(mut self, setting: Setting) -> Self {
+        self.settings.push(setting);
         self
     }
 
@@ -156,6 +240,22 @@ impl PluginManifest {
                 ));
             }
         }
+        if self.settings.len() > MAX_SETTINGS {
+            return Err(ManifestError::TooManySettings(self.id.clone()));
+        }
+        for (index, setting) in self.settings.iter().enumerate() {
+            let repeated = self.settings[..index]
+                .iter()
+                .any(|other| other.id == setting.id);
+            let problem = if repeated {
+                Some("un autre réglage a déjà cet identifiant")
+            } else {
+                setting.problem()
+            };
+            if let Some(reason) = problem {
+                return Err(ManifestError::InvalidSetting(setting.id.clone(), reason));
+            }
+        }
         Ok(())
     }
 }
@@ -185,6 +285,10 @@ pub enum ManifestError {
     SelfDependency(String),
     #[error("le plugin « {0} » déclare une dépendance invalide « {1} »")]
     InvalidDependency(String, String),
+    #[error("le plugin « {0} » déclare plus de 20 réglages")]
+    TooManySettings(String),
+    #[error("réglage « {0} » : {1}")]
+    InvalidSetting(String, &'static str),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -272,6 +376,84 @@ mod tests {
             m.validate(),
             Err(ManifestError::IncompatibleApi { .. })
         ));
+    }
+
+    fn setting(id: &str, kind: SettingKind, default: SettingValue) -> Setting {
+        Setting {
+            id: id.to_owned(),
+            kind,
+            label: "Réglage".to_owned(),
+            default,
+        }
+    }
+
+    fn text(value: &str) -> SettingValue {
+        SettingValue::Text(value.to_owned())
+    }
+
+    #[test]
+    fn settings_are_checked() {
+        let check = |settings: Vec<Setting>| {
+            settings
+                .into_iter()
+                .fold(
+                    PluginManifest::new("demo", "Démo", semver::Version::new(1, 0, 0)),
+                    PluginManifest::setting,
+                )
+                .validate()
+        };
+        let color = || setting("couleur", SettingKind::Color, text("#A78bfa"));
+        let toggle = setting("gras", SettingKind::Toggle, SettingValue::Toggle(true));
+        assert_eq!(
+            check(vec![
+                color(),
+                toggle,
+                setting("mot", SettingKind::Text, text(""))
+            ]),
+            Ok(())
+        );
+        for bad in [
+            vec![color(), color()],
+            vec![setting("Couleur", SettingKind::Color, text("#a78bfa"))],
+            vec![setting("c", SettingKind::Color, text("#fff"))],
+            vec![setting("c", SettingKind::Color, text("#a78bf;"))],
+            vec![setting("c", SettingKind::Color, SettingValue::Toggle(true))],
+            vec![setting("c", SettingKind::Toggle, text("true"))],
+            vec![setting("c", SettingKind::Text, text(&"é".repeat(501)))],
+            vec![Setting {
+                label: " ".to_owned(),
+                ..color()
+            }],
+        ] {
+            assert!(
+                matches!(check(bad.clone()), Err(ManifestError::InvalidSetting(..))),
+                "{bad:?}"
+            );
+        }
+        let many = (0..21)
+            .map(|n| setting(&format!("r{n}"), SettingKind::Text, text("")))
+            .collect();
+        assert_eq!(
+            check(many),
+            Err(ManifestError::TooManySettings("demo".into()))
+        );
+    }
+
+    #[test]
+    fn unusable_saved_values_fall_back_to_the_default() {
+        let color = setting("couleur", SettingKind::Color, text("#a78bfa"));
+        let saved: toml::Table = "couleur = \"#00ccff\"".parse().unwrap();
+        assert_eq!(color.value(Some(&saved)), text("#00ccff"));
+        assert_eq!(color.value(None), text("#a78bfa"));
+        for bad in [
+            "couleur = \"red\"",
+            "couleur = true",
+            "couleur = 3",
+            "autre = 1",
+        ] {
+            let saved: toml::Table = bad.parse().unwrap();
+            assert_eq!(color.value(Some(&saved)), text("#a78bfa"), "{bad}");
+        }
     }
 
     #[test]

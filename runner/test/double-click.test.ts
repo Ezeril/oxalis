@@ -34,7 +34,7 @@ test("un double-clic modifie son message ou répond à celui des autres", () => 
   for (const [name, value] of Object.entries({
     document, Element: FakeElement, KeyboardEvent: KeyEvent, getSelection: () => ({ removeAllRanges: () => { cleared++; } }),
   })) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
-  startPluginAssets([{ id: "double-click", style: null, script }]);
+  startPluginAssets([{ id: "double-click", style: null, script, settings: [] }]);
 
   const click = (accepted: string, options: { ignored?: boolean; outside?: boolean; shiftKey?: boolean; altKey?: boolean } = {}): string[] => {
     const handled: string[] = [];

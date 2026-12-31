@@ -3,6 +3,7 @@
 
 import { currentStrings, type Strings } from "./i18n.ts";
 import { warn } from "./log.ts";
+import { findCorrection, type Correction } from "./spelling.ts";
 
 const MENU_ID = "oxalis-menu";
 const TOAST_ID = "oxalis-toast";
@@ -24,7 +25,7 @@ const CSS = `
 .item { padding: 7px 8px; border-radius: 4px; cursor: pointer; }
 .item.active { background: var(--background-mod-normal, rgba(151, 151, 159, 0.16)); color: var(--text-strong, #fbfbfb); }
 .separator { height: 1px; margin: 4px 8px; background: var(--border-subtle, #3a3a41); }
-.hint { padding: 6px 8px 2px; color: var(--text-muted, #949ba4); font-size: 12px; line-height: 16px; }
+.hint { padding: 7px 8px; color: var(--text-muted, #949ba4); font-size: 12px; line-height: 16px; }
 .toast { left: 50%; bottom: 24px; transform: translateX(-50%); max-width: min(480px, calc(100vw - 32px)); padding: 12px 16px; overflow-wrap: anywhere; }
 `;
 
@@ -193,8 +194,9 @@ function failure(action: Action, text: Strings): string {
 }
 
 let closeMenu: (() => void) | null = null;
+let waiting: MouseEvent | null = null;
 
-function openMenu(x: number, y: number, context: Context, field: HTMLElement | null): void {
+function openMenu(x: number, y: number, context: Context, field: HTMLElement | null, correction: Correction | null): void {
   const { text } = currentStrings();
   const { host, root } = shadow(MENU_ID);
   const menu = div("menu");
@@ -207,28 +209,37 @@ function openMenu(x: number, y: number, context: Context, field: HTMLElement | n
     items.forEach(({ element }, i) => element.classList.toggle("active", i === index));
   };
 
-  menuGroups(context).forEach((group, index) => {
-    if (index > 0) menu.append(div("separator"));
+  const addItem = (label: string, action: () => void): void => {
+    const element = div("item", label);
+    element.setAttribute("role", "menuitem");
+    const position = items.length;
+    const run = (): void => {
+      close();
+      action();
+    };
+    element.addEventListener("pointermove", () => activate(position));
+    element.addEventListener("click", run);
+    items.push({ element, run });
+    menu.append(element);
+  };
+
+  if (correction) {
+    for (const suggestion of correction.suggestions) addItem(suggestion, () => correction.replace(suggestion));
+    if (correction.suggestions.length === 0) menu.append(div("hint", text.noSuggestion));
+  }
+  for (const group of menuGroups(context)) {
+    if (menu.childElementCount > 0) menu.append(div("separator"));
     for (const action of group) {
-      const element = div("item", text[action]);
-      element.setAttribute("role", "menuitem");
-      const position = items.length;
-      const run = (): void => {
-        close();
+      addItem(text[action], () => {
         Promise.resolve()
           .then(() => perform(action, context, field))
           .catch((error: unknown) => {
             warn(`action « ${action} » impossible : ${error instanceof Error ? error.name : "erreur"}`);
             toast(failure(action, text));
           });
-      };
-      element.addEventListener("pointermove", () => activate(position));
-      element.addEventListener("click", run);
-      items.push({ element, run });
-      menu.append(element);
+      });
     }
-  });
-  if (context.editable && !context.secret) menu.append(div("hint", text.spellingHint));
+  }
   menu.addEventListener("pointerleave", () => activate(-1));
   menu.addEventListener("mousedown", (event) => event.preventDefault());
   root.append(menu);
@@ -267,6 +278,7 @@ function openMenu(x: number, y: number, context: Context, field: HTMLElement | n
 
 function onContextMenu(event: MouseEvent): void {
   closeMenu?.();
+  waiting = null;
   if (event.defaultPrevented) return;
   if (event.shiftKey && event.button === 2) return;
   event.preventDefault();
@@ -282,7 +294,14 @@ function onContextMenu(event: MouseEvent): void {
     secret: field instanceof HTMLInputElement && field.type === "password",
     selection: hasSelection(field),
   };
-  if (menuGroups(context).length > 0) openMenu(event.clientX, event.clientY, context, field);
+  if (menuGroups(context).length === 0) return;
+  const open = (correction: Correction | null): void => openMenu(event.clientX, event.clientY, context, field, correction);
+  const search = field && !context.secret ? findCorrection(event, field) : null;
+  if (!search) return open(null);
+  waiting = event;
+  void search.then((correction) => {
+    if (waiting === event && field?.isConnected) open(correction);
+  });
 }
 
 export function installContextMenu(): void {

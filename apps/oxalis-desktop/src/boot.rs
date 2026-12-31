@@ -3,6 +3,7 @@
 
 use oxalis_config::GeneralConfig;
 use oxalis_core::PluginAssets;
+use oxalis_core::api::{SettingKind, SettingValue};
 use oxalis_patch::Patch;
 use serde::Serialize;
 use tauri::Url;
@@ -60,6 +61,15 @@ struct Assets<'a> {
     id: &'a str,
     style: Option<&'a str>,
     script: Option<&'a str>,
+    settings: Vec<SettingState<'a>>,
+}
+
+#[derive(Serialize)]
+struct SettingState<'a> {
+    id: &'a str,
+    #[serde(rename = "type")]
+    kind: SettingKind,
+    value: &'a SettingValue,
 }
 
 #[derive(Serialize)]
@@ -90,6 +100,15 @@ pub fn init_script(
                 id: &plugin.id,
                 style: plugin.style.as_deref(),
                 script: plugin.script.as_deref(),
+                settings: plugin
+                    .settings
+                    .iter()
+                    .map(|(setting, value)| SettingState {
+                        id: &setting.id,
+                        kind: setting.kind,
+                        value,
+                    })
+                    .collect(),
             })
             .collect(),
     })?;
@@ -101,6 +120,7 @@ pub fn init_script(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use oxalis_core::api::Setting;
 
     #[test]
     fn official_urls_are_allowed() {
@@ -139,6 +159,15 @@ mod tests {
             id: "demo".to_owned(),
             style: None,
             script: Some("alert(\"a\")\n// fin".to_owned()),
+            settings: vec![(
+                Setting {
+                    id: "couleur".to_owned(),
+                    kind: SettingKind::Color,
+                    label: "Couleur".to_owned(),
+                    default: SettingValue::Text("#a78bfa".to_owned()),
+                },
+                SettingValue::Text("#00ccff".to_owned()),
+            )],
         }];
         let runner = "var OxalisRunner={start(){}};";
         let script = init_script(runner, &patches, &plugins, true, features).unwrap();
@@ -147,6 +176,6 @@ mod tests {
         assert!(script.contains("\"customTitlebar\":true"));
         assert!(script.contains("\"screenSharePicker\":false"));
         assert!(script.contains("\"find\":\"a\""));
-        assert!(script.contains(r#"{"id":"demo","style":null,"script":"alert(\"a\")\n// fin"}"#));
+        assert!(script.contains(r##"{"id":"demo","style":null,"script":"alert(\"a\")\n// fin","settings":[{"id":"couleur","type":"color","value":"#00ccff"}]}"##));
     }
 }
