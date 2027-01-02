@@ -397,25 +397,16 @@ mod tests {
         let folder = root.path().join(OLD_EXAMPLE);
         remove_old_example(root.path()).unwrap();
 
-        let files = [
-            (
-                "plugin.toml",
-                include_str!("../tests/old-example/plugin.toml"),
-            ),
-            ("style.css", include_str!("../tests/old-example/style.css")),
-        ];
-        let windows = files.map(|(name, text)| (name, text.replace('\n', "\r\n")));
+        let toml = include_str!("../tests/old-example/plugin.toml").replace("\r\n", "\n");
+        let css = include_str!("../tests/old-example/style.css").replace("\r\n", "\n");
+        let files = [("plugin.toml", toml.as_str()), ("style.css", css.as_str())];
         add(root.path(), OLD_EXAMPLE, &files);
         remove_old_example(root.path()).unwrap();
         assert!(!folder.exists());
 
-        add(
-            root.path(),
-            OLD_EXAMPLE,
-            &windows
-                .each_ref()
-                .map(|(name, text)| (*name, text.as_str())),
-        );
+        let (toml, css) = (toml.replace('\n', "\r\n"), css.replace('\n', "\r\n"));
+        let windows = [("plugin.toml", toml.as_str()), ("style.css", css.as_str())];
+        add(root.path(), OLD_EXAMPLE, &windows);
         remove_old_example(root.path()).unwrap();
         assert!(!folder.exists());
 
