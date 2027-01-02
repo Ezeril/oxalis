@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-open-quests"
+description = "Enables the open_quests command without any pre-configured scope."
+commands.allow = ["open_quests"]
+
+[[permission]]
+identifier = "deny-open-quests"
+description = "Denies the open_quests command without any pre-configured scope."
+commands.deny = ["open_quests"]

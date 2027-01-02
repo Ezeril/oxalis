@@ -100,7 +100,7 @@ export default (): Strings => ({
   discordProfile: "Discord-profiel bekijken",
   builtInPlugins: "Inbegrepen bij Oxalis",
   personalPlugins: "Jouw plugins",
-  personalHelp: "Zet voor elke plugin een map in de pluginmap en start Oxalis opnieuw. Er is een voorbeeld bijgeleverd.",
+  personalHelp: "Zet voor elke plugin een map in de pluginmap en start Oxalis opnieuw.",
   personalEmpty: "Nog geen plugin toegevoegd.",
   openFolder: "Map openen",
   openFolderError: "De map kon niet worden geopend.",
@@ -122,4 +122,8 @@ export default (): Strings => ({
   noPlugin: "Geen plugin komt overeen met de zoekopdracht.",
   pluginUpdates: "Plugin-updates beschikbaar",
   pluginUpdatesShow: "Bekijken",
+  openQuest: "Deze quest in Discord doen",
+  colorShade: "Verzadiging en helderheid",
+  colorHue: "Tint",
+  colorCode: "Kleurcode",
 });

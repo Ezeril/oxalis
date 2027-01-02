@@ -100,7 +100,7 @@ export default (): Strings => ({
   discordProfile: "Visa Discord-profil",
   builtInPlugins: "Ingår i Oxalis",
   personalPlugins: "Dina tillägg",
-  personalHelp: "Lägg en mapp per tillägg i tilläggsmappen och starta sedan om Oxalis. Ett exempel medföljer.",
+  personalHelp: "Lägg en mapp per tillägg i tilläggsmappen och starta sedan om Oxalis.",
   personalEmpty: "Inga tillägg har lagts till än.",
   openFolder: "Öppna mappen",
   openFolderError: "Mappen kunde inte öppnas.",
@@ -122,4 +122,8 @@ export default (): Strings => ({
   noPlugin: "Inget tillägg matchar sökningen.",
   pluginUpdates: "Uppdateringar för tillägg finns",
   pluginUpdatesShow: "Visa",
+  openQuest: "Gör det här uppdraget i Discord",
+  colorShade: "Mättnad och ljusstyrka",
+  colorHue: "Nyans",
+  colorCode: "Färgkod",
 });

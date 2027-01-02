@@ -67,7 +67,7 @@ struct Index {
 #[derive(Default)]
 pub struct Library(Mutex<Option<(Instant, Vec<SharedPlugin>)>>);
 
-fn sha256(bytes: &[u8]) -> String {
+pub fn sha256(bytes: &[u8]) -> String {
     Sha256::digest(bytes)
         .iter()
         .map(|byte| format!("{byte:02x}"))
@@ -475,14 +475,14 @@ mod tests {
             folders(&folder.join("demo")),
             [RECORD, "plugin.toml", "script.js"]
         );
-        assert_eq!(folders(&folder), ["demo", "exemple"]);
+        assert_eq!(folders(&folder), ["demo"]);
         assert_eq!(state.personal.lock().unwrap().ids, ["demo"]);
 
         state
             .forget_plugin("demo", |root| take_away(root, "demo"))
             .unwrap();
         assert_eq!(choice(), Some(false));
-        assert_eq!(folders(&folder), ["exemple"]);
+        assert!(folders(&folder).is_empty());
         assert!(state.plugins.lock().unwrap().state("demo").is_none());
     }
 

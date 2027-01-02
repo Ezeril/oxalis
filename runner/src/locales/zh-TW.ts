@@ -100,7 +100,7 @@ export default (): Strings => ({
   discordProfile: "查看 Discord 個人資料",
   builtInPlugins: "Oxalis 內建",
   personalPlugins: "您的外掛程式",
-  personalHelp: "在外掛程式資料夾中為每個外掛程式放入一個資料夾，然後重新啟動 Oxalis。已附上範例。",
+  personalHelp: "在外掛程式資料夾中為每個外掛程式放入一個資料夾，然後重新啟動 Oxalis。",
   personalEmpty: "尚未新增外掛程式。",
   openFolder: "開啟資料夾",
   openFolderError: "無法開啟資料夾。",
@@ -122,4 +122,8 @@ export default (): Strings => ({
   noPlugin: "沒有符合搜尋條件的外掛程式。",
   pluginUpdates: "外掛程式有可用更新",
   pluginUpdatesShow: "檢視",
+  openQuest: "在 Discord 中完成此任務",
+  colorShade: "飽和度和亮度",
+  colorHue: "色相",
+  colorCode: "色碼",
 });

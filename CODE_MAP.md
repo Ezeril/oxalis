@@ -48,7 +48,7 @@ Ce fichier indique où se trouve chaque élément. À mettre à jour dès qu'un 
 | `src/games.rs` | Programmes et fenêtres ouverts, temps de jeu (`Session`), commande `current_game`, tests |
 | `src/shared.rs` | Canal local des applications qui partagent leur activité (`start`), contrôle des champs (`checked`), commande `shared_activities`, tests |
 | `src/spelling.rs` | Corrections d'un mot par le correcteur de Windows : langues (`choose`), propositions (`suggestions`), commande `check_spelling`, tests |
-| `src/links.rs` | `open_external` : liens externes HTTPS ouverts dans le navigateur par défaut, tests |
+| `src/links.rs` | `open_external` : liens externes HTTPS ouverts dans le navigateur par défaut ; `open_quests` : page Quêtes de l'application Discord ; tests |
 | `src/updates.rs` | Mise à jour signée : `check_update`, `install_update`, progression, tests |
 | `src/journal.rs` | Journal local des problèmes : `log_warning!`, `log_error!`, `clean` (données privées), `watch_panics`, commandes `log_problem`, `take_problem`, `get_report`, tests |
 | `src/background.rs` | Consommation : arguments du moteur web, page masquée quand la fenêtre est réduite, test |
@@ -57,7 +57,7 @@ Ce fichier indique où se trouve chaque élément. À mettre à jour dès qu'un 
 | `src/user_plugins.rs` | Plugins personnels : `register_folder` (lecture du dossier), `register_plugin` (un seul plugin), `open_folder` (création et ouverture), tests |
 | `src/library.rs` | Bibliothèque de plugins : liste (`parse_index`), téléchargement vérifié, mise en place (`place`), `is_intact`, commandes `get_library`, `install_plugin`, `remove_plugin`, tests |
 | `plugins/*/script.js` | Scripts des plugins intégrés |
-| `plugin-example/` | Plugin d'exemple copié dans le dossier de l'utilisateur à sa création |
+| `tests/old-example/` | Ancien plugin d'exemple, pour tester son retrait |
 | `build.rs` | Vérifie que l'exécutant est compilé, puis lance `tauri_build` |
 | `tauri.conf.json` | Identité, CSP de l'interface locale, installateur NSIS sans droits administrateur |
 | `capabilities/local-ui.json` | Droits IPC d'une interface locale ; aucune fenêtre ne l'utilise actuellement |
@@ -88,6 +88,8 @@ Ce fichier indique où se trouve chaque élément. À mettre à jour dès qu'un 
 | `src/stores.ts` | Données et actions internes de Discord pour les plugins (`store`, `dispatch`, `onAction`, `whenReady`) ; `test/stores.test.ts` |
 | `src/server-buttons.ts` | Boutons des plugins dans la liste des serveurs (`addServerButton`) ; `test/server-buttons.test.ts` |
 | `src/plugin-assets.ts` | Styles et scripts des plugins actifs (`startPluginAssets`) |
+| `src/color-picker.ts` | Palette de couleur des réglages de plugins (`createColorPicker`) ; `test/color-picker.test.ts` |
+| `src/quests.ts` | Bouton des quêtes de jeu vers l'application Discord (`startQuests`) ; `test/quests.test.ts` |
 | `src/plugin-settings.ts` | Valeurs des réglages de plugins, données au script et au style, changées sans redémarrer (`startPluginSettings`, `changeSetting`, `onSetting`) ; `test/plugin-settings.test.ts` |
 | `src/plugin-updates.ts` | Avis de nouvelle version des plugins de la bibliothèque (`startPluginUpdates`, `checkPluginUpdates`, `pluginUpdatesSeen`) ; `test/plugin-updates.test.ts` |
 | `src/members.ts` | Nombres de membres lus dans la mémoire du client (`memberCounts`, `onMemberCounts`) ; `test/members.test.ts` |

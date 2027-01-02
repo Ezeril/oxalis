@@ -100,7 +100,7 @@ export default (): Strings => ({
   discordProfile: "查看 Discord 个人资料",
   builtInPlugins: "Oxalis 自带",
   personalPlugins: "您的插件",
-  personalHelp: "在插件文件夹中为每个插件放入一个文件夹，然后重启 Oxalis。已附带示例。",
+  personalHelp: "在插件文件夹中为每个插件放入一个文件夹，然后重启 Oxalis。",
   personalEmpty: "尚未添加插件。",
   openFolder: "打开文件夹",
   openFolderError: "无法打开文件夹。",
@@ -122,4 +122,8 @@ export default (): Strings => ({
   noPlugin: "没有符合搜索条件的插件。",
   pluginUpdates: "插件有可用更新",
   pluginUpdatesShow: "查看",
+  openQuest: "在 Discord 中完成此任务",
+  colorShade: "饱和度和亮度",
+  colorHue: "色相",
+  colorCode: "颜色代码",
 });

@@ -100,7 +100,7 @@ export default (): Strings => ({
   discordProfile: "Discord प्रोफ़ाइल देखें",
   builtInPlugins: "Oxalis में शामिल",
   personalPlugins: "आपके प्लगइन",
-  personalHelp: "प्लगइन फ़ोल्डर में हर प्लगइन के लिए एक फ़ोल्डर रखें, फिर Oxalis को रिस्टार्ट करें. एक उदाहरण दिया गया है.",
+  personalHelp: "प्लगइन फ़ोल्डर में हर प्लगइन के लिए एक फ़ोल्डर रखें, फिर Oxalis को रिस्टार्ट करें.",
   personalEmpty: "अभी तक कोई प्लगइन नहीं जोड़ा गया.",
   openFolder: "फ़ोल्डर खोलें",
   openFolderError: "फ़ोल्डर नहीं खुल सका.",
@@ -122,4 +122,8 @@ export default (): Strings => ({
   noPlugin: "खोज से मेल खाता कोई प्लगइन नहीं मिला।",
   pluginUpdates: "प्लगइन के अपडेट उपलब्ध हैं",
   pluginUpdatesShow: "देखें",
+  openQuest: "यह क्वेस्ट Discord में पूरा करें",
+  colorShade: "सैचुरेशन और चमक",
+  colorHue: "रंगत",
+  colorCode: "रंग का कोड",
 });

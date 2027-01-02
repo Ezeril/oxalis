@@ -100,7 +100,7 @@ export default (): Strings => ({
   discordProfile: "Discord-profil megtekintése",
   builtInPlugins: "Az Oxalis részei",
   personalPlugins: "Saját bővítményeid",
-  personalHelp: "Tegyél bővítményenként egy mappát a bővítmények mappájába, majd indítsd újra az Oxalist. Példát is mellékeltünk.",
+  personalHelp: "Tegyél bővítményenként egy mappát a bővítmények mappájába, majd indítsd újra az Oxalist.",
   personalEmpty: "Még nincs hozzáadott bővítmény.",
   openFolder: "Mappa megnyitása",
   openFolderError: "A mappát nem sikerült megnyitni.",
@@ -122,4 +122,8 @@ export default (): Strings => ({
   noPlugin: "Egyetlen bővítmény sem felel meg a keresésnek.",
   pluginUpdates: "Bővítményfrissítések érhetők el",
   pluginUpdatesShow: "Megnézem",
+  openQuest: "Küldetés teljesítése a Discordban",
+  colorShade: "Telítettség és fényerő",
+  colorHue: "Árnyalat",
+  colorCode: "Színkód",
 });

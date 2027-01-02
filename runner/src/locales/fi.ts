@@ -100,7 +100,7 @@ export default (): Strings => ({
   discordProfile: "Näytä Discord-profiili",
   builtInPlugins: "Sisältyvät Oxalikseen",
   personalPlugins: "Omat lisäosasi",
-  personalHelp: "Lisää jokaiselle lisäosalle oma kansio lisäosakansioon ja käynnistä Oxalis uudelleen. Mukana on esimerkki.",
+  personalHelp: "Lisää jokaiselle lisäosalle oma kansio lisäosakansioon ja käynnistä Oxalis uudelleen.",
   personalEmpty: "Lisäosia ei ole vielä lisätty.",
   openFolder: "Avaa kansio",
   openFolderError: "Kansiota ei voitu avata.",
@@ -122,4 +122,8 @@ export default (): Strings => ({
   noPlugin: "Mikään lisäosa ei vastaa hakua.",
   pluginUpdates: "Lisäosapäivityksiä saatavilla",
   pluginUpdatesShow: "Näytä",
+  openQuest: "Tee tämä tehtävä Discordissa",
+  colorShade: "Kylläisyys ja kirkkaus",
+  colorHue: "Sävy",
+  colorCode: "Värikoodi",
 });

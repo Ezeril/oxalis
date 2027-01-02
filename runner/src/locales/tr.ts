@@ -100,7 +100,7 @@ export default (): Strings => ({
   discordProfile: "Discord profilini gör",
   builtInPlugins: "Oxalis ile gelenler",
   personalPlugins: "Senin eklentilerin",
-  personalHelp: "Eklentiler klasörüne her eklenti için bir klasör koy, sonra Oxalis’i yeniden başlat. Bir örnek verilmiştir.",
+  personalHelp: "Eklentiler klasörüne her eklenti için bir klasör koy, sonra Oxalis’i yeniden başlat.",
   personalEmpty: "Henüz eklenti eklenmedi.",
   openFolder: "Klasörü aç",
   openFolderError: "Klasör açılamadı.",
@@ -122,4 +122,8 @@ export default (): Strings => ({
   noPlugin: "Aramayla eşleşen eklenti yok.",
   pluginUpdates: "Eklenti güncellemeleri var",
   pluginUpdatesShow: "Görüntüle",
+  openQuest: "Bu görevi Discord’da yap",
+  colorShade: "Doygunluk ve parlaklık",
+  colorHue: "Ton",
+  colorCode: "Renk kodu",
 });

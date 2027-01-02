@@ -100,7 +100,7 @@ export default (): Strings => ({
   discordProfile: "Discord 프로필 보기",
   builtInPlugins: "Oxalis 기본 제공",
   personalPlugins: "내 플러그인",
-  personalHelp: "플러그인 폴더에 플러그인마다 폴더를 하나씩 넣은 다음 Oxalis를 재시작하세요. 예시가 들어 있어요.",
+  personalHelp: "플러그인 폴더에 플러그인마다 폴더를 하나씩 넣은 다음 Oxalis를 재시작하세요.",
   personalEmpty: "아직 추가한 플러그인이 없어요.",
   openFolder: "폴더 열기",
   openFolderError: "폴더를 열지 못했어요.",
@@ -122,4 +122,8 @@ export default (): Strings => ({
   noPlugin: "검색과 일치하는 플러그인이 없습니다.",
   pluginUpdates: "플러그인 업데이트가 있습니다",
   pluginUpdatesShow: "보기",
+  openQuest: "Discord에서 이 퀘스트 하기",
+  colorShade: "채도 및 밝기",
+  colorHue: "색조",
+  colorCode: "색상 코드",
 });

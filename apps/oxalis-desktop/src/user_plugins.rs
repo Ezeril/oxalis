@@ -14,12 +14,22 @@ use oxalis_core::api::{
 };
 use serde::Deserialize;
 
+use crate::library::sha256;
+
 pub const FOLDER_NAME: &str = "plugins";
 pub const MAX_FILE_BYTES: u64 = 2 * 1024 * 1024;
 
-const EXAMPLE: [(&str, &str); 2] = [
-    ("plugin.toml", include_str!("../plugin-example/plugin.toml")),
-    ("style.css", include_str!("../plugin-example/style.css")),
+pub const OLD_EXAMPLE: &str = "exemple";
+const OLD_EXAMPLE_FILES: [&str; 2] = ["plugin.toml", "style.css"];
+const OLD_EXAMPLE_PRINTS: [[&str; 2]; 2] = [
+    [
+        "be01033bc0b91ba49cf0510886fd017cbbbd01935d3660e5d8ae8b7e45014c12",
+        "a64baba7a4d23cf9918165f1515afdaabdd38a60592be024bed9b7d01e560448",
+    ],
+    [
+        "4b218a013e493920288614c6f5d3e061e5243ad7e73a645c0320639cab6f9083",
+        "a280077fdcbb1b7f645b537fee402cb6c89ae6e2badac143f22065686d831e42",
+    ],
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -189,20 +199,30 @@ pub fn register_folder(manager: &mut PluginManager, dir: &Path) -> (Vec<String>,
     (added, broken)
 }
 
-pub fn create_folder(dir: &Path) -> io::Result<()> {
-    if dir.exists() {
-        return Ok(());
+fn is_untouched_example(folder: &Path) -> bool {
+    let Ok(entries) = fs::read_dir(folder) else {
+        return false;
+    };
+    if entries.count() != OLD_EXAMPLE_FILES.len() {
+        return false;
     }
-    let example = dir.join("exemple");
-    fs::create_dir_all(&example)?;
-    for (name, content) in EXAMPLE {
-        fs::write(example.join(name), content)?;
+    let prints = OLD_EXAMPLE_FILES.map(|name| {
+        let text = fs::read_to_string(folder.join(name)).unwrap_or_default();
+        sha256(text.replace("\r\n", "\n").as_bytes())
+    });
+    OLD_EXAMPLE_PRINTS.iter().any(|known| prints == *known)
+}
+
+pub fn remove_old_example(dir: &Path) -> io::Result<()> {
+    let folder = dir.join(OLD_EXAMPLE);
+    if is_untouched_example(&folder) {
+        fs::remove_dir_all(folder)?;
     }
     Ok(())
 }
 
 pub fn open_folder(dir: &Path) -> io::Result<()> {
-    create_folder(dir)?;
+    fs::create_dir_all(dir)?;
     let system = std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into());
     Command::new(PathBuf::from(system).join("explorer.exe"))
         .arg(dir)
@@ -372,18 +392,41 @@ mod tests {
     }
 
     #[test]
-    fn example_is_valid_and_never_overwritten() {
+    fn old_example_is_removed_only_when_untouched() {
         let root = tempfile::tempdir().unwrap();
-        let dir = root.path().join(FOLDER_NAME);
-        create_folder(&dir).unwrap();
-        let mut manager = PluginManager::new();
-        assert_eq!(
-            register_folder(&mut manager, &dir),
-            (vec!["exemple".to_owned()], vec![])
-        );
+        let folder = root.path().join(OLD_EXAMPLE);
+        remove_old_example(root.path()).unwrap();
 
-        fs::remove_dir_all(dir.join("exemple")).unwrap();
-        create_folder(&dir).unwrap();
-        assert!(!dir.join("exemple").exists());
+        let files = [
+            (
+                "plugin.toml",
+                include_str!("../tests/old-example/plugin.toml"),
+            ),
+            ("style.css", include_str!("../tests/old-example/style.css")),
+        ];
+        let windows = files.map(|(name, text)| (name, text.replace('\n', "\r\n")));
+        add(root.path(), OLD_EXAMPLE, &files);
+        remove_old_example(root.path()).unwrap();
+        assert!(!folder.exists());
+
+        add(
+            root.path(),
+            OLD_EXAMPLE,
+            &windows
+                .each_ref()
+                .map(|(name, text)| (*name, text.as_str())),
+        );
+        remove_old_example(root.path()).unwrap();
+        assert!(!folder.exists());
+
+        add(root.path(), OLD_EXAMPLE, &files);
+        add(root.path(), OLD_EXAMPLE, &[("script.js", "1")]);
+        remove_old_example(root.path()).unwrap();
+        assert!(folder.exists());
+
+        fs::remove_file(folder.join("script.js")).unwrap();
+        add(root.path(), OLD_EXAMPLE, &[("style.css", "a{}")]);
+        remove_old_example(root.path()).unwrap();
+        assert!(folder.exists());
     }
 }

@@ -1,6 +1,6 @@
 # Créer un plugin
 
-Dans Discord, ouvre Paramètres > Oxalis > Plugins, puis « Ouvrir le dossier ». Oxalis y crée un plugin d'exemple. Un plugin est un dossier dont le nom sert d'identifiant (minuscules, chiffres et tirets) :
+Dans Discord, ouvre Paramètres > Oxalis > Plugins, puis « Ouvrir le dossier ». Un plugin est un dossier dont le nom sert d'identifiant (minuscules, chiffres et tirets) :
 
 | Fichier | Rôle |
 |---|---|

@@ -100,7 +100,7 @@ export default (): Strings => ({
   discordProfile: "ดูโปรไฟล์ Discord",
   builtInPlugins: "มาพร้อมกับ Oxalis",
   personalPlugins: "ปลั๊กอินของคุณ",
-  personalHelp: "ใส่โฟลเดอร์หนึ่งโฟลเดอร์ต่อหนึ่งปลั๊กอินไว้ในโฟลเดอร์ปลั๊กอิน แล้วรีสตาร์ท Oxalis มีตัวอย่างให้",
+  personalHelp: "ใส่โฟลเดอร์หนึ่งโฟลเดอร์ต่อหนึ่งปลั๊กอินไว้ในโฟลเดอร์ปลั๊กอิน แล้วรีสตาร์ท Oxalis",
   personalEmpty: "ยังไม่ได้เพิ่มปลั๊กอิน",
   openFolder: "เปิดโฟลเดอร์",
   openFolderError: "เปิดโฟลเดอร์ไม่ได้",
@@ -122,4 +122,8 @@ export default (): Strings => ({
   noPlugin: "ไม่มีปลั๊กอินที่ตรงกับการค้นหา",
   pluginUpdates: "มีอัปเดตสำหรับปลั๊กอิน",
   pluginUpdatesShow: "ดู",
+  openQuest: "ทำเควสต์นี้ใน Discord",
+  colorShade: "ความอิ่มตัวและความสว่าง",
+  colorHue: "เฉดสี",
+  colorCode: "รหัสสี",
 });

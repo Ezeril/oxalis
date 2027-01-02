@@ -100,7 +100,7 @@ export default (): Strings => ({
   discordProfile: "Προβολή προφίλ Discord",
   builtInPlugins: "Περιλαμβάνονται στο Oxalis",
   personalPlugins: "Τα πρόσθετά σου",
-  personalHelp: "Βάλε έναν φάκελο για κάθε πρόσθετο στον φάκελο προσθέτων και κάνε επανεκκίνηση του Oxalis. Περιλαμβάνεται ένα παράδειγμα.",
+  personalHelp: "Βάλε έναν φάκελο για κάθε πρόσθετο στον φάκελο προσθέτων και κάνε επανεκκίνηση του Oxalis.",
   personalEmpty: "Δεν έχει προστεθεί ακόμα κανένα πρόσθετο.",
   openFolder: "Άνοιγμα φακέλου",
   openFolderError: "Ο φάκελος δεν μπόρεσε να ανοίξει.",
@@ -122,4 +122,8 @@ export default (): Strings => ({
   noPlugin: "Κανένα πρόσθετο δεν ταιριάζει με την αναζήτηση.",
   pluginUpdates: "Διαθέσιμες ενημερώσεις προσθέτων",
   pluginUpdatesShow: "Προβολή",
+  openQuest: "Κάνε αυτή την αποστολή στο Discord",
+  colorShade: "Κορεσμός και φωτεινότητα",
+  colorHue: "Απόχρωση",
+  colorCode: "Κωδικός χρώματος",
 });

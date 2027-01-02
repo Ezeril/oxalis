@@ -100,7 +100,7 @@ export default (): Strings => ({
   discordProfile: "Vis Discord-profil",
   builtInPlugins: "Følger med Oxalis",
   personalPlugins: "Dine utvidelser",
-  personalHelp: "Legg én mappe per utvidelse i utvidelsesmappen, og start deretter Oxalis på nytt. Et eksempel følger med.",
+  personalHelp: "Legg én mappe per utvidelse i utvidelsesmappen, og start deretter Oxalis på nytt.",
   personalEmpty: "Ingen utvidelser lagt til ennå.",
   openFolder: "Åpne mappen",
   openFolderError: "Mappen kunne ikke åpnes.",
@@ -122,4 +122,8 @@ export default (): Strings => ({
   noPlugin: "Ingen utvidelser samsvarer med søket.",
   pluginUpdates: "Oppdateringer for utvidelser er tilgjengelige",
   pluginUpdatesShow: "Vis",
+  openQuest: "Gjør dette oppdraget i Discord",
+  colorShade: "Metning og lysstyrke",
+  colorHue: "Fargetone",
+  colorCode: "Fargekode",
 });

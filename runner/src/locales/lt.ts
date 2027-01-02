@@ -100,7 +100,7 @@ export default (): Strings => ({
   discordProfile: "Žiūrėti „Discord“ profilį",
   builtInPlugins: "Įtraukti į „Oxalis“",
   personalPlugins: "Tavo papildiniai",
-  personalHelp: "Papildinių aplanke kiekvienam papildiniui sukurk po aplanką ir paleisk „Oxalis“ iš naujo. Pavyzdys pridėtas.",
+  personalHelp: "Papildinių aplanke kiekvienam papildiniui sukurk po aplanką ir paleisk „Oxalis“ iš naujo.",
   personalEmpty: "Papildinių dar nepridėta.",
   openFolder: "Atidaryti aplanką",
   openFolderError: "Aplanko atidaryti nepavyko.",
@@ -122,4 +122,8 @@ export default (): Strings => ({
   noPlugin: "Nė vienas papildinys neatitinka paieškos.",
   pluginUpdates: "Yra papildinių naujinių",
   pluginUpdatesShow: "Peržiūrėti",
+  openQuest: "Atlikti šią užduotį „Discord“",
+  colorShade: "Sodrumas ir ryškumas",
+  colorHue: "Atspalvis",
+  colorCode: "Spalvos kodas",
 });

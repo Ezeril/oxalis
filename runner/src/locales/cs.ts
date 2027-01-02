@@ -100,7 +100,7 @@ export default (): Strings => ({
   discordProfile: "Zobrazit profil na Discordu",
   builtInPlugins: "Součástí Oxalis",
   personalPlugins: "Tvoje pluginy",
-  personalHelp: "Do složky pluginů vlož pro každý plugin jednu složku a potom restartuj Oxalis. Příklad je přiložen.",
+  personalHelp: "Do složky pluginů vlož pro každý plugin jednu složku a potom restartuj Oxalis.",
   personalEmpty: "Zatím nebyl přidán žádný plugin.",
   openFolder: "Otevřít složku",
   openFolderError: "Složku se nepodařilo otevřít.",
@@ -122,4 +122,8 @@ export default (): Strings => ({
   noPlugin: "Hledání neodpovídá žádný plugin.",
   pluginUpdates: "Jsou dostupné aktualizace pluginů",
   pluginUpdatesShow: "Zobrazit",
+  openQuest: "Splnit tento úkol v Discordu",
+  colorShade: "Sytost a jas",
+  colorHue: "Odstín",
+  colorCode: "Kód barvy",
 });

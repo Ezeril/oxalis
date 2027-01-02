@@ -2,6 +2,24 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Le projet suit [SemVer](https://semver.org/lang/fr/).
 
+## [0.1.4] — glisser-déposer, quêtes et couleurs
+
+### Ajouté
+
+- Bouton « Faire cette quête dans Discord » sur les quêtes de jeu, que Discord réserve à son application : il ouvre sa page Quêtes, ou sa page de téléchargement si elle n'est pas installée.
+
+### Modifié
+
+- Le choix d'une couleur dans les réglages d'un plugin reprend la présentation de Discord, à la place de la fenêtre du moteur web.
+
+### Retiré
+
+- Plugin d'exemple. Celui des versions précédentes disparaît au démarrage s'il n'a été ni modifié ni activé.
+
+### Corrigé
+
+- Le glisser-déposer de Discord fonctionne : déplacer un rôle, un salon ou un serveur, ou déposer un fichier dans une conversation. Tauri le remplaçait par le sien, et la page ne recevait plus rien.
+
 ## [0.1.3] — bibliothèque de plugins et corrections orthographiques
 
 ### Ajouté

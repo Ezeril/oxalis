@@ -7,6 +7,7 @@ import { installContextMenu } from "./context-menu.ts";
 import { startExtras } from "./extras.ts";
 import { startGames } from "./games.ts";
 import { installLayers } from "./layers.ts";
+import { startQuests } from "./quests.ts";
 import { reportPlugin, startReports } from "./report.ts";
 import { installScreenSharePicker } from "./screenshare.ts";
 import { startPluginUpdates } from "./plugin-updates.ts";
@@ -71,6 +72,8 @@ export function start(boot: Boot): void {
   safely("options de confort", () => startExtras(loadGeneral));
 
   safely("détection des jeux", () => startGames());
+
+  safely("quêtes", startQuests);
 
   safely("styles et scripts des plugins", () => startPluginAssets(boot.plugins));
 

@@ -100,7 +100,7 @@ export default (): Strings => ({
   discordProfile: "Открыть профиль Discord",
   builtInPlugins: "Входят в состав Oxalis",
   personalPlugins: "Ваши плагины",
-  personalHelp: "Поместите в папку плагинов по одной папке на каждый плагин и перезапустите Oxalis. Пример прилагается.",
+  personalHelp: "Поместите в папку плагинов по одной папке на каждый плагин и перезапустите Oxalis.",
   personalEmpty: "Плагины пока не добавлены.",
   openFolder: "Открыть папку",
   openFolderError: "Не удалось открыть папку.",
@@ -122,4 +122,8 @@ export default (): Strings => ({
   noPlugin: "Нет плагинов, подходящих под запрос.",
   pluginUpdates: "Доступны обновления плагинов",
   pluginUpdatesShow: "Посмотреть",
+  openQuest: "Выполнить задание в Discord",
+  colorShade: "Насыщенность и яркость",
+  colorHue: "Оттенок",
+  colorCode: "Код цвета",
 });

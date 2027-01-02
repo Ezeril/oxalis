@@ -100,7 +100,7 @@ export default (): Strings => ({
   discordProfile: "Vis Discord-profil",
   builtInPlugins: "Følger med Oxalis",
   personalPlugins: "Dine plugins",
-  personalHelp: "Læg en mappe pr. plugin i plugin-mappen, og genstart derefter Oxalis. Der følger et eksempel med.",
+  personalHelp: "Læg en mappe pr. plugin i plugin-mappen, og genstart derefter Oxalis.",
   personalEmpty: "Ingen plugins tilføjet endnu.",
   openFolder: "Åbn mappen",
   openFolderError: "Mappen kunne ikke åbnes.",
@@ -122,4 +122,8 @@ export default (): Strings => ({
   noPlugin: "Ingen plugins matcher søgningen.",
   pluginUpdates: "Der er opdateringer til plugins",
   pluginUpdatesShow: "Vis",
+  openQuest: "Gennemfør denne quest i Discord",
+  colorShade: "Mætning og lysstyrke",
+  colorHue: "Farvetone",
+  colorCode: "Farvekode",
 });

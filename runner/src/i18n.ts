@@ -154,6 +154,10 @@ export interface Strings {
   noPlugin: string;
   pluginUpdates: string;
   pluginUpdatesShow: string;
+  openQuest: string;
+  colorShade: string;
+  colorHue: string;
+  colorCode: string;
 }
 
 export const PLUGIN_TEXTS: Readonly<Record<string, "double_click" | "valid_mentions" | "member_count" | "read_all">> = {

@@ -100,7 +100,7 @@ export default (): Strings => ({
   discordProfile: "Xem hồ sơ Discord",
   builtInPlugins: "Đi kèm Oxalis",
   personalPlugins: "Plugin của bạn",
-  personalHelp: "Đặt mỗi plugin trong một thư mục riêng ở thư mục plugin, rồi khởi động lại Oxalis. Có sẵn một ví dụ.",
+  personalHelp: "Đặt mỗi plugin trong một thư mục riêng ở thư mục plugin, rồi khởi động lại Oxalis.",
   personalEmpty: "Chưa thêm plugin nào.",
   openFolder: "Mở thư mục",
   openFolderError: "Không thể mở thư mục.",
@@ -122,4 +122,8 @@ export default (): Strings => ({
   noPlugin: "Không có plugin nào khớp với tìm kiếm.",
   pluginUpdates: "Có bản cập nhật plugin",
   pluginUpdatesShow: "Xem",
+  openQuest: "Làm nhiệm vụ này trong Discord",
+  colorShade: "Độ bão hòa và độ sáng",
+  colorHue: "Tông màu",
+  colorCode: "Mã màu",
 });

@@ -85,7 +85,7 @@ impl AppState {
         if manager.state(id).is_some() && !personal.ids.iter().any(|known| known == id) {
             return Err("ce plugin est fourni avec Oxalis".to_owned());
         }
-        user_plugins::create_folder(&self.user_plugins).map_err(command_error)?;
+        std::fs::create_dir_all(&self.user_plugins).map_err(command_error)?;
         if !folder.exists() {
             self.switch_off(id)?;
         }
@@ -315,6 +315,11 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn Error>> {
     let mut manager = PluginManager::new();
     plugins::register_builtin(&mut manager)?;
     let user_plugins = folder.join(user_plugins::FOLDER_NAME);
+    if config.plugin_choice(user_plugins::OLD_EXAMPLE) != Some(true)
+        && let Err(error) = user_plugins::remove_old_example(&user_plugins)
+    {
+        log_warning!("ancien plugin d'exemple impossible à retirer : {error}");
+    }
     let (user_ids, broken) = user_plugins::register_folder(&mut manager, &user_plugins);
     for plugin in &broken {
         log_warning!("plugin « {} » refusé : {}", plugin.folder, plugin.reason);
@@ -372,6 +377,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn Error>> {
             NewWindowResponse::Deny
         })
         .on_download(|webview, event| downloads::on_download(&webview, event))
+        .disable_drag_drop_handler()
         .general_autofill_enabled(false)
         .additional_browser_args(background::BROWSER_ARGS)
         .initialization_script(&script)
@@ -455,6 +461,7 @@ fn main() {
             library::get_library,
             library::install_plugin,
             library::remove_plugin,
+            links::open_quests,
             open_plugins_folder,
             restart_app,
             save_config,

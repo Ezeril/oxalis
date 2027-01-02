@@ -100,7 +100,7 @@ export default (): Strings => ({
   discordProfile: "Виж профила в Discord",
   builtInPlugins: "Включени в Oxalis",
   personalPlugins: "Твоите добавки",
-  personalHelp: "Сложи по една папка за всяка добавка в папката за добавки и рестартирай Oxalis. Включен е пример.",
+  personalHelp: "Сложи по една папка за всяка добавка в папката за добавки и рестартирай Oxalis.",
   personalEmpty: "Все още няма добавки.",
   openFolder: "Отвори папката",
   openFolderError: "Папката не можа да бъде отворена.",
@@ -122,4 +122,8 @@ export default (): Strings => ({
   noPlugin: "Няма добавка, която да отговаря на търсенето.",
   pluginUpdates: "Налични са актуализации на добавки",
   pluginUpdatesShow: "Преглед",
+  openQuest: "Изпълни мисията в Discord",
+  colorShade: "Наситеност и яркост",
+  colorHue: "Цветови тон",
+  colorCode: "Код на цвета",
 });

@@ -100,7 +100,7 @@ export default (): Strings => ({
   discordProfile: "Vedi il profilo Discord",
   builtInPlugins: "Inclusi in Oxalis",
   personalPlugins: "I tuoi plugin",
-  personalHelp: "Metti una cartella per ogni plugin nella cartella dei plugin, poi riavvia Oxalis. È incluso un esempio.",
+  personalHelp: "Metti una cartella per ogni plugin nella cartella dei plugin, poi riavvia Oxalis.",
   personalEmpty: "Nessun plugin aggiunto per ora.",
   openFolder: "Apri la cartella",
   openFolderError: "Impossibile aprire la cartella.",
@@ -122,4 +122,8 @@ export default (): Strings => ({
   noPlugin: "Nessun plugin corrisponde alla ricerca.",
   pluginUpdates: "Aggiornamenti dei plugin disponibili",
   pluginUpdatesShow: "Vedi",
+  openQuest: "Fai questa missione in Discord",
+  colorShade: "Saturazione e luminosità",
+  colorHue: "Tonalità",
+  colorCode: "Codice del colore",
 });

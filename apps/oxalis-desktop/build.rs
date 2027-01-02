@@ -25,6 +25,7 @@ fn main() {
             "install_update",
             "log_problem",
             "open_plugins_folder",
+            "open_quests",
             "remove_plugin",
             "restart_app",
             "save_config",

@@ -100,7 +100,7 @@ export default (): Strings => ({
   discordProfile: "Prikaži Discord profil",
   builtInPlugins: "Uključeno u Oxalis",
   personalPlugins: "Tvoji dodaci",
-  personalHelp: "U mapu dodataka stavi po jednu mapu za svaki dodatak, a zatim ponovno pokreni Oxalis. Primjer je priložen.",
+  personalHelp: "U mapu dodataka stavi po jednu mapu za svaki dodatak, a zatim ponovno pokreni Oxalis.",
   personalEmpty: "Još nema dodataka.",
   openFolder: "Otvori mapu",
   openFolderError: "Mapu nije bilo moguće otvoriti.",
@@ -122,4 +122,8 @@ export default (): Strings => ({
   noPlugin: "Nijedan dodatak ne odgovara pretrazi.",
   pluginUpdates: "Dostupna su ažuriranja dodataka",
   pluginUpdatesShow: "Prikaži",
+  openQuest: "Riješi ovaj zadatak u Discordu",
+  colorShade: "Zasićenost i svjetlina",
+  colorHue: "Nijansa",
+  colorCode: "Kod boje",
 });

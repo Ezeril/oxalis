@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Ezeril et Nexon
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
+import { createColorPicker, pickerStyle, showColor } from "./color-picker.ts";
 import { applyExtras } from "./extras.ts";
 import { currentStrings, PLUGIN_TEXTS, type OptionText, type Strings } from "./i18n.ts";
 import { checkUpdate, installUpdate, onUpdateState, updateState, updateText } from "./updates.ts";
@@ -161,9 +162,6 @@ function style(): void {
     #${ROOT_ID} .oxalis-option { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--text-strong, #fbfbfb); font-size: 14px; cursor: pointer; }
     #${ROOT_ID} .oxalis-option > span { min-width: 0; overflow-wrap: anywhere; }
     #${ROOT_ID} .oxalis-options button { align-self: flex-start; }
-    #${ROOT_ID} input[type="color"] { appearance: none; flex: none; box-sizing: border-box; width: 40px; height: 24px; padding: 0; overflow: hidden; border: 1px solid var(--input-border-default, #45464e); border-radius: 12px; background: none; cursor: pointer; }
-    #${ROOT_ID} input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-    #${ROOT_ID} input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 0; }
     #${ROOT_ID} input:is([type="text"], [type="search"]) { flex: none; box-sizing: border-box; width: 55%; padding: 8px 10px; border: 1px solid var(--input-border-default, #45464e); border-radius: 8px; background: var(--input-background-default, #1c1c1f); color: var(--text-default, #efeff0); font: inherit; }
     #${ROOT_ID} input[type="search"] { width: 100%; margin-top: 24px; font-size: 14px; }
     #${ROOT_ID} input[type="search"]::placeholder { color: var(--text-subtle, #aaaab1); }
@@ -189,6 +187,7 @@ function style(): void {
     #${ROOT_ID} button:disabled { opacity: .5; cursor: default; }
     #${ROOT_ID} button:hover { filter: brightness(1.15); }
     @media (prefers-reduced-motion: reduce) { #${ROOT_ID} input[type="checkbox"], #${ROOT_ID} input[type="checkbox"]::before { transition: none; } }
+    ${pickerStyle(`#${ROOT_ID}`)}
   `;
   document.head.append(style);
 }
@@ -301,16 +300,23 @@ function action(label: string): HTMLButtonElement {
 
 type ChangeSettings = (plugin: PluginView, changes: Map<PluginSetting, SettingValue>, undo: () => void) => void;
 
-function settingInput(setting: PluginSetting): HTMLInputElement {
-  const input = make("input");
-  input.type = setting.type === "toggle" ? "checkbox" : setting.type;
-  if (setting.type === "text") input.maxLength = MAX_TEXT;
-  return input;
+type SettingControl = HTMLInputElement | HTMLButtonElement;
+
+function settingControl(setting: PluginSetting, text: Strings): { control: SettingControl; panel?: HTMLElement } {
+  if (setting.type === "color") {
+    const { button, panel } = createColorPicker({ title: setting.label, shade: text.colorShade, hue: text.colorHue, code: text.colorCode });
+    return { control: button, panel };
+  }
+  const control = make("input");
+  control.type = setting.type === "toggle" ? "checkbox" : "text";
+  if (setting.type === "text") control.maxLength = MAX_TEXT;
+  return { control };
 }
 
-function showValue(input: HTMLInputElement, value: SettingValue): void {
-  if (typeof value === "boolean") input.checked = value;
-  else input.value = value;
+function showValue(control: SettingControl, value: SettingValue): void {
+  if (typeof value === "string" && control instanceof HTMLButtonElement) showColor(control, value);
+  else if (typeof value === "boolean" && control instanceof HTMLInputElement) control.checked = value;
+  else control.value = String(value);
 }
 
 function pluginOptions(plugin: PluginView, text: Strings, change: ChangeSettings): HTMLElement {
@@ -319,26 +325,30 @@ function pluginOptions(plugin: PluginView, text: Strings, change: ChangeSettings
   group.setAttribute("role", "group");
   group.setAttribute("aria-labelledby", `oxalis-${plugin.id}-name`);
   const reset = action(text.resetSettings);
-  const inputs = new Map(plugin.settings.map((setting) => [setting, settingInput(setting)]));
+  const controls = new Map(plugin.settings.map((setting) => [setting, settingControl(setting, text)]));
   const show = (): void => {
-    for (const [setting, input] of inputs) showValue(input, setting.value);
+    for (const [setting, { control }] of controls) showValue(control, setting.value);
     reset.hidden = plugin.settings.every((setting) => setting.value === setting.default);
   };
   const apply = (changes: Map<PluginSetting, SettingValue>): void => {
     change(plugin, changes, show);
     show();
   };
-  for (const [setting, input] of inputs) {
-    if (setting.type === "color") input.addEventListener("input", () => changeSetting(plugin.id, setting.id, input.value));
-    input.addEventListener("change", () => apply(new Map([[setting, setting.type === "toggle" ? input.checked : input.value]])));
+  for (const [setting, { control, panel }] of controls) {
+    if (setting.type === "color") control.addEventListener("input", () => changeSetting(plugin.id, setting.id, control.value));
+    control.addEventListener("change", () => {
+      const toggled = setting.type === "toggle" && control instanceof HTMLInputElement;
+      apply(new Map([[setting, toggled ? control.checked : control.value]]));
+    });
     const row = make("label");
     row.className = "oxalis-option";
-    row.append(make("span", setting.label), input);
+    row.append(make("span", setting.label), control);
     group.append(row);
+    if (panel) group.append(panel);
   }
   reset.addEventListener("click", () => {
     apply(new Map(plugin.settings.map((setting) => [setting, setting.default])));
-    inputs.values().next().value?.focus({ preventScroll: true });
+    controls.values().next().value?.control.focus({ preventScroll: true });
   });
   group.append(reset);
   show();

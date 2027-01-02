@@ -100,7 +100,7 @@ export default (): Strings => ({
   discordProfile: "Zobacz profil na Discordzie",
   builtInPlugins: "Dołączone do Oxalis",
   personalPlugins: "Twoje wtyczki",
-  personalHelp: "Umieść po jednym folderze na wtyczkę w folderze wtyczek, a potem zrestartuj Oxalis. Dołączono przykład.",
+  personalHelp: "Umieść po jednym folderze na wtyczkę w folderze wtyczek, a potem zrestartuj Oxalis.",
   personalEmpty: "Nie dodano jeszcze żadnej wtyczki.",
   openFolder: "Otwórz folder",
   openFolderError: "Nie udało się otworzyć folderu.",
@@ -122,4 +122,8 @@ export default (): Strings => ({
   noPlugin: "Żadna wtyczka nie pasuje do wyszukiwania.",
   pluginUpdates: "Dostępne są aktualizacje wtyczek",
   pluginUpdatesShow: "Zobacz",
+  openQuest: "Wykonaj tę misję w Discordzie",
+  colorShade: "Nasycenie i jasność",
+  colorHue: "Odcień",
+  colorCode: "Kod koloru",
 });
